@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 KERALA = 'https://www.lotteryagent.kerala.gov.in/result/public/'
 KERALA_PDFS = 'https://www.lotteryagent.kerala.gov.in/results/'
 KERALA_CALENDAR = 'https://keralalotterycheck.com'
+KERALA_DRAW_LISTING = 'https://keralalottery-hub.com/draws/'
 KOREA = 'https://www.dhlottery.co.kr'
 JAPAN = 'https://takarakuji.rakuten.co.jp/backnumber/'
 JP_BALLS = {'loto6': (6, 1, 43), 'loto7': (7, 2, 37), 'mini': (5, 1, 31)}
@@ -144,20 +145,30 @@ def _india(code, since, today):
             for day, prefix, draw, document in rows if prefix == code]
 
 
+def _has_pdf_link(markup, pdf_url):
+    links = re.findall(r'<a\b[^>]*?\s+href\s*=\s*["\']([^"\']+)["\']', markup, re.I)
+    return any(unescape(link) == pdf_url for link in links)
+
+
+def _public_kerala_pdf(day, draw, document_id):
+    # The link must already be public and match the department's document ID.
+    pdf_url = KERALA_PDFS + document_id
+    lookup = '/en/results/' + day
+    try:
+        paths = set(re.findall(r'href=["\'](' + re.escape(lookup) + r'/[a-z0-9-]+-'
+                               + re.escape(draw.lower()) + r')["\']', _get(KERALA_CALENDAR + lookup)))
+        if len(paths) == 1 and _has_pdf_link(_get(KERALA_CALENDAR + paths.pop()), pdf_url):
+            return pdf_url
+    except (OSError, ValueError):
+        pass
+    if _has_pdf_link(_get(KERALA_DRAW_LISTING + draw), pdf_url):
+        return pdf_url
+    raise ValueError('Published Kerala PDF link does not match the official index for ' + draw)
+
+
 @lru_cache(maxsize=64)
 def _kerala_ticket(day, draw, document_id):
-    # This public calendar links to the department's actual PDF. Never use
-    # numbers transcribed by the calendar, or construct unlisted download links.
-    lookup = '/en/results/' + day
-    paths = set(re.findall(r'href=["\'](' + re.escape(lookup) + r'/[a-z0-9-]+-'
-                           + re.escape(draw.lower()) + r')["\']', _get(KERALA_CALENDAR + lookup)))
-    if len(paths) != 1:
-        raise ValueError('Published Kerala PDF listing not available for ' + draw)
-    detail = _get(KERALA_CALENDAR + paths.pop())
-    published = {unescape(s) for s in re.findall(r'href=["\']([^"\']+)["\']', detail)}
-    pdf_url = KERALA_PDFS + document_id
-    if pdf_url not in published:
-        raise ValueError('Public PDF and official Kerala index do not agree for ' + draw)
+    pdf_url = _public_kerala_pdf(day, draw, document_id)
     from pdfminer.high_level import extract_text
     with urlopen(Request(pdf_url, headers={'User-Agent': 'DrawAtlas/1.0'}), timeout=25) as response:
         if response.geturl() != pdf_url:
