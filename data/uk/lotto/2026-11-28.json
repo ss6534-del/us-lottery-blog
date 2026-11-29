@@ -1,0 +1,29 @@
+{
+  "game": "lotto",
+  "date": "2026-11-28",
+  "numbers": [
+    2,
+    9,
+    24,
+    29,
+    34,
+    55
+  ],
+  "special": [
+    36
+  ],
+  "round2": {
+    "numbers": [
+      2,
+      7,
+      11,
+      16,
+      23,
+      45
+    ],
+    "special": [
+      12
+    ]
+  },
+  "sourceUrl": "https://www.lottery.co.uk/lotto/results-28-11-2026"
+}
