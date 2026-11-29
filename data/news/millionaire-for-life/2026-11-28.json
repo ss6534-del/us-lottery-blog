@@ -1,0 +1,145 @@
+{
+  "kind": "news",
+  "newsType": "repeat-number",
+  "gameId": "millionaire",
+  "gameSlug": "millionaire-for-life",
+  "gameName": "Millionaire for Life",
+  "date": "2026-11-28",
+  "resultDate": "2026-11-28",
+  "targetDate": "2026-11-29",
+  "publishedDate": "2026-11-28",
+  "drawTimeEt": "11:15 PM ET",
+  "title": "Millionaire for Life Number Watch — 22, 34 & 51 Came Straight Back",
+  "headline": "22, 34 & 51 Came Straight Back",
+  "facts": {
+    "nums": [
+      22,
+      34,
+      51
+    ],
+    "count": 3,
+    "prevDate": "2026-11-27",
+    "numbers": [
+      22,
+      34,
+      51
+    ],
+    "topic": "repeat-number:millionaire:22-34-51"
+  },
+  "prose": {
+    "intro": "Most draws share nothing with the one before. This Millionaire for Life line shares 3: 22, 34 & 51.",
+    "fact": "Repeats happen often enough that we track them every post. Seeing 3 at once (22, 34 & 51) is the part worth noting.",
+    "context": "The usual reminder applies, and it matters most on days like this: draws are independent. A streak, a gap or an odd shape says nothing about what the next drawing will do. We log these because they describe the data, not because they change it.",
+    "outro": "The regular draw-by-draw analysis continues as always. Want the charts and fresh sets on your phone the moment results drop? The free AI Lottery Hub app runs the same engine for every New York game."
+  },
+  "latest": {
+    "date": "2026-11-28",
+    "white": [
+      16,
+      22,
+      32,
+      34,
+      51
+    ],
+    "special": 5
+  },
+  "sumSeries": [
+    79,
+    109,
+    139,
+    123,
+    219,
+    119,
+    95,
+    120,
+    133,
+    176,
+    112,
+    77,
+    99,
+    147,
+    75,
+    166,
+    212,
+    164,
+    149,
+    155
+  ],
+  "newsStats": {
+    "window": 50,
+    "hot": [
+      {
+        "num": 15,
+        "count": 8
+      },
+      {
+        "num": 27,
+        "count": 8
+      },
+      {
+        "num": 37,
+        "count": 8
+      },
+      {
+        "num": 41,
+        "count": 8
+      },
+      {
+        "num": 51,
+        "count": 8
+      },
+      {
+        "num": 10,
+        "count": 7
+      },
+      {
+        "num": 16,
+        "count": 7
+      }
+    ],
+    "overdue": [
+      {
+        "num": 4,
+        "gap": 50
+      },
+      {
+        "num": 49,
+        "gap": 48
+      },
+      {
+        "num": 42,
+        "gap": 36
+      },
+      {
+        "num": 13,
+        "gap": 32
+      },
+      {
+        "num": 25,
+        "gap": 29
+      },
+      {
+        "num": 58,
+        "gap": 28
+      },
+      {
+        "num": 48,
+        "gap": 26
+      }
+    ],
+    "sum": {
+      "avg": 148,
+      "min": 75,
+      "max": 219,
+      "p25": 123,
+      "p75": 172
+    },
+    "consecutivePct": 26,
+    "repeatPct": 33,
+    "oddSplit": {
+      "best": 3,
+      "pct": 32,
+      "avgOdd": 2.6
+    }
+  }
+}
