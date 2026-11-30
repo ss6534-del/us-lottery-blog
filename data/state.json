@@ -2,9 +2,9 @@
   "powerball": "2026-11-28",
   "mega": "2026-11-27",
   "nylotto": "2026-11-28",
-  "take5_mid": "2026-11-28",
-  "take5_eve": "2026-11-28",
-  "millionaire": "2026-11-28",
+  "take5_mid": "2026-11-29",
+  "take5_eve": "2026-11-29",
+  "millionaire": "2026-11-29",
   "recap_powerball": "2026-10",
   "recap_mega": "2026-10",
   "recap_nylotto": "2026-10",
@@ -127,8 +127,8 @@
     ]
   },
   "_news": {
-    "date": "2026-11-28",
-    "topic": "repeat-number:millionaire:22-34-51"
+    "date": "2026-11-29",
+    "topic": "parity-extreme:take5_eve:even-2026-11-29"
   },
   "_promo": {
     "week": "2026-W30",

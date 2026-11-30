@@ -1,0 +1,142 @@
+{
+  "kind": "news",
+  "newsType": "parity-extreme",
+  "gameId": "take5_eve",
+  "gameSlug": "take-5-evening",
+  "gameName": "Take 5 Evening",
+  "date": "2026-11-29",
+  "resultDate": "2026-11-29",
+  "targetDate": "2026-11-30",
+  "publishedDate": "2026-11-29",
+  "drawTimeEt": "10:30 PM ET",
+  "title": "Take 5 Evening Number Watch — An All-Even Line Just Landed",
+  "headline": "An All-Even Line Just Landed",
+  "facts": {
+    "parity": "even",
+    "c": 5,
+    "numbers": [
+      4,
+      12,
+      20,
+      22,
+      34
+    ],
+    "topic": "parity-extreme:take5_eve:even-2026-11-29"
+  },
+  "prose": {
+    "intro": "The Take 5 Evening machine skipped half the pool this draw. All 5 numbers came in even.",
+    "fact": "The balanced splits do the heavy lifting draw after draw. Every number arriving even is the exception, not the drift.",
+    "context": "Standard caveat — every draw is random and independent. Records like this one describe where the data has been, never where it is going. Treat it as a curiosity, not a signal.",
+    "outro": "That's the entry. For the standing frequency and overdue tables, see our regular posts — or carry them around in the free AI Lottery Hub app, which also checks your saved tickets automatically."
+  },
+  "latest": {
+    "date": "2026-11-29",
+    "white": [
+      4,
+      12,
+      20,
+      22,
+      34
+    ],
+    "special": null
+  },
+  "sumSeries": [
+    134,
+    91,
+    90,
+    147,
+    60,
+    122,
+    92,
+    52,
+    102,
+    111,
+    107,
+    72,
+    96,
+    74,
+    94,
+    118,
+    140,
+    71,
+    102,
+    92
+  ],
+  "newsStats": {
+    "window": 50,
+    "hot": [
+      {
+        "num": 3,
+        "count": 12
+      },
+      {
+        "num": 31,
+        "count": 10
+      },
+      {
+        "num": 20,
+        "count": 9
+      },
+      {
+        "num": 22,
+        "count": 9
+      },
+      {
+        "num": 29,
+        "count": 9
+      },
+      {
+        "num": 38,
+        "count": 9
+      },
+      {
+        "num": 1,
+        "count": 8
+      }
+    ],
+    "overdue": [
+      {
+        "num": 18,
+        "gap": 36
+      },
+      {
+        "num": 28,
+        "gap": 28
+      },
+      {
+        "num": 32,
+        "gap": 25
+      },
+      {
+        "num": 16,
+        "gap": 21
+      },
+      {
+        "num": 21,
+        "gap": 17
+      },
+      {
+        "num": 15,
+        "gap": 12
+      },
+      {
+        "num": 5,
+        "gap": 11
+      }
+    ],
+    "sum": {
+      "avg": 99,
+      "min": 44,
+      "max": 148,
+      "p25": 82,
+      "p75": 115
+    },
+    "consecutivePct": 44,
+    "repeatPct": 57,
+    "oddSplit": {
+      "best": 2,
+      "pct": 42,
+      "avgOdd": 2.6
+    }
+  }
+}
