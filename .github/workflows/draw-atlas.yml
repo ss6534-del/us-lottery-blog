@@ -10,6 +10,10 @@ on:
         description: 'Publish new draws to Draw Atlas (unchecked = preview only)'
         type: boolean
         default: false
+      only_reports:
+        description: 'Optional Canadian report IDs, comma-separated. Leave blank for the regular daily run.'
+        type: string
+        required: false
   push:
     branches: [main]
     paths:
@@ -27,6 +31,8 @@ jobs:
   reports:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      ONLY_REPORTS: ${{ inputs.only_reports || '' }}
     defaults:
       run:
         working-directory: tools/draw-atlas
@@ -59,14 +65,14 @@ jobs:
           fi
       - name: Preview reports using public sources
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish) || steps.config.outputs.ready != 'true' }}
-        run: python recurring/daily.py
+        run: python recurring/daily.py --only-reports "$ONLY_REPORTS"
       - name: Publish verified new reports
         if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
         env:
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
-        run: python recurring/daily.py --publish
+        run: python recurring/daily.py --publish --only-reports "$ONLY_REPORTS"
       - name: Report missing publishing authorization
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'false' }}
         run: |
