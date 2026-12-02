@@ -1,0 +1,16 @@
+{
+  "game": "euromillions",
+  "date": "2026-12-01",
+  "numbers": [
+    10,
+    14,
+    15,
+    17,
+    23
+  ],
+  "special": [
+    8,
+    12
+  ],
+  "sourceUrl": "https://www.lottery.co.uk/euromillions/results-01-12-2026"
+}
