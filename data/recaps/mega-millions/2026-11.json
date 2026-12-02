@@ -1,0 +1,361 @@
+{
+  "gameId": "mega",
+  "month": "2026-11",
+  "monthName": "November 2026",
+  "title": "Mega Millions in November 2026 — Every Draw, Hot Numbers & Patterns",
+  "draws": [
+    {
+      "date": "2026-11-27",
+      "white": [
+        8,
+        16,
+        18,
+        33,
+        48
+      ],
+      "special": 19
+    },
+    {
+      "date": "2026-11-24",
+      "white": [
+        38,
+        42,
+        44,
+        45,
+        62
+      ],
+      "special": 16
+    },
+    {
+      "date": "2026-11-20",
+      "white": [
+        32,
+        35,
+        48,
+        58,
+        61
+      ],
+      "special": 21
+    },
+    {
+      "date": "2026-11-17",
+      "white": [
+        3,
+        10,
+        19,
+        28,
+        33
+      ],
+      "special": 21
+    },
+    {
+      "date": "2026-11-13",
+      "white": [
+        10,
+        22,
+        33,
+        49,
+        57
+      ],
+      "special": 18
+    },
+    {
+      "date": "2026-11-10",
+      "white": [
+        2,
+        18,
+        25,
+        30,
+        65
+      ],
+      "special": 22
+    },
+    {
+      "date": "2026-11-06",
+      "white": [
+        27,
+        34,
+        44,
+        53,
+        64
+      ],
+      "special": 1
+    },
+    {
+      "date": "2026-11-03",
+      "white": [
+        4,
+        24,
+        31,
+        62,
+        70
+      ],
+      "special": 3
+    }
+  ],
+  "stats": {
+    "window": 8,
+    "latest": {
+      "date": "2026-11-27",
+      "white": [
+        8,
+        16,
+        18,
+        33,
+        48
+      ],
+      "special": 19
+    },
+    "previous": {
+      "date": "2026-11-24",
+      "white": [
+        38,
+        42,
+        44,
+        45,
+        62
+      ],
+      "special": 16
+    },
+    "freq": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      3,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      2,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "maxFreq": 3,
+    "hot": [
+      {
+        "num": 33,
+        "count": 3
+      },
+      {
+        "num": 10,
+        "count": 2
+      },
+      {
+        "num": 18,
+        "count": 2
+      },
+      {
+        "num": 44,
+        "count": 2
+      },
+      {
+        "num": 48,
+        "count": 2
+      },
+      {
+        "num": 62,
+        "count": 2
+      },
+      {
+        "num": 2,
+        "count": 1
+      }
+    ],
+    "cold": [
+      {
+        "num": 1,
+        "count": 0
+      },
+      {
+        "num": 5,
+        "count": 0
+      },
+      {
+        "num": 6,
+        "count": 0
+      },
+      {
+        "num": 7,
+        "count": 0
+      },
+      {
+        "num": 9,
+        "count": 0
+      },
+      {
+        "num": 11,
+        "count": 0
+      },
+      {
+        "num": 12,
+        "count": 0
+      }
+    ],
+    "overdue": [
+      {
+        "num": 1,
+        "gap": 8
+      },
+      {
+        "num": 5,
+        "gap": 8
+      },
+      {
+        "num": 6,
+        "gap": 8
+      },
+      {
+        "num": 7,
+        "gap": 8
+      },
+      {
+        "num": 9,
+        "gap": 8
+      },
+      {
+        "num": 11,
+        "gap": 8
+      },
+      {
+        "num": 12,
+        "gap": 8
+      }
+    ],
+    "oddSplit": {
+      "best": 1,
+      "pct": 38,
+      "avgOdd": 1.9
+    },
+    "lowSplit": {
+      "best": 2,
+      "pct": 25,
+      "lowMax": 35
+    },
+    "sum": {
+      "avg": 176,
+      "min": 93,
+      "max": 234,
+      "p25": 140,
+      "p75": 231
+    },
+    "consecutivePct": 13,
+    "repeatPct": 14,
+    "specialHot": [
+      {
+        "num": 21,
+        "count": 2
+      },
+      {
+        "num": 1,
+        "count": 1
+      },
+      {
+        "num": 3,
+        "count": 1
+      }
+    ]
+  },
+  "hot": [
+    {
+      "num": 33,
+      "count": 3
+    },
+    {
+      "num": 10,
+      "count": 2
+    },
+    {
+      "num": 18,
+      "count": 2
+    },
+    {
+      "num": 44,
+      "count": 2
+    },
+    {
+      "num": 48,
+      "count": 2
+    },
+    {
+      "num": 62,
+      "count": 2
+    },
+    {
+      "num": 2,
+      "count": 1
+    },
+    {
+      "num": 3,
+      "count": 1
+    }
+  ],
+  "ai": {
+    "postsGraded": 8,
+    "best": {
+      "date": "2026-11-06",
+      "label": "Balanced Mix",
+      "matches": 2,
+      "specialHit": false
+    },
+    "threePlus": 0
+  }
+}
