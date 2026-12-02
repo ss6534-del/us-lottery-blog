@@ -7,7 +7,7 @@ import io
 import json
 import re
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -26,6 +26,7 @@ US_RULES = {
 }
 CA_RULES = {'lotto-649': (6, 49, 1, 49), 'lotto-max': (7, 52, 1, 52),
             'daily-grand': (5, 49, 1, 7)}
+CA_DRAW_DAYS = {'lotto-649': (2, 5), 'lotto-max': (1, 4), 'daily-grand': (0, 3)}
 AU_RULES = {'5127': (6, 45, 2, 45), '5132': (7, 35, 1, 20), '5303': (6, 45, 2, 45)}
 
 
@@ -139,23 +140,39 @@ def _us(game, since):
     return result
 
 
-def _ca(game, since):
-    archive = game['archive']
-    raw = _get(f'https://www.wclc.com/winning-numbers/{archive}.htm')
-    entries = re.split(r'<div\s+class="pastWinNum"\s*>', raw)[1:]
+def _ca(game, since, today):
+    key = game['gameKey']
+    weekdays = CA_DRAW_DAYS[key]
+    # Include one earlier completed draw to verify coverage even on non-draw dates.
+    day = since - timedelta(days=1)
+    while day.weekday() not in weekdays:
+        day -= timedelta(days=1)
     result = []
-    for entry in entries:
-        heading = re.search(r'<div class="pastWinNumDate">\s*<h4>\s*([^<]+)', entry)
-        draw = re.search(r'(/[-a-z0-9]+-prize-details\.htm\?drawNumber=(\d+))\b', entry)
-        _check(heading and draw, f'Missing WCLC draw identity for {archive}')
-        day = datetime.strptime(heading[1].strip(), '%A, %B %d, %Y').date()
-        # The main/Classic draw is the first list. Later lists are side prizes.
-        balls = re.search(r'<ul class="pastWinNumbers">(.*?)</ul>', entry, re.S)
-        _check(balls, f'Missing WCLC main draw on {day}')
-        main = re.findall(r'<li class="pastWinNumber">\s*(\d+)\s*</li>', balls[1])
-        extra = re.findall(r'<li class="(?:pastWinNumberBonus|winNumHomeNumberBonusDG)">.*?</span>\s*(\d+)\s*</li>', balls[1], re.S)
-        balls = _round(main, extra, CA_RULES[game['gameKey']], same_pool=game['gameKey'] != 'daily-grand')
-        result.append(_record(day.isoformat(), [balls], 'https://www.wclc.com' + draw[1], draw[2]))
+    for offset in range((today - day).days + 1):
+        draw_day = day + timedelta(days=offset)
+        if draw_day.weekday() not in weekdays:
+            continue
+        url = f"https://www.playnow.com/services2/lotto/draw/{game['archive']}/{draw_day}"
+        try:
+            row = json.loads(_get(url))
+        except HTTPError as error:
+            # BCLC returns 400 before the current day's result is available.
+            if draw_day == today and error.code == 400:
+                continue
+            raise
+        if draw_day == today and isinstance(row, dict) and row.get('drawNbr') == 0 and not row.get('drawNbrs'):
+            continue  # The operator's results page also recognizes a zero-number pending draw.
+        _check(isinstance(row, dict) and row.get('drawDate') and
+               datetime.strptime(row['drawDate'], '%b %d, %Y').date() == draw_day and
+               type(row.get('drawNbr')) is int and row['drawNbr'] > 0,
+               f'Unexpected BCLC {key} draw identity for {draw_day}')
+        main, bonus = row.get('drawNbrs'), row.get('bonusNbr')
+        _check(isinstance(main, list) and all(type(n) is int for n in main) and type(bonus) is int,
+               f'Incomplete BCLC {key} draw for {draw_day}')
+        balls = _round(main, [bonus], CA_RULES[key], same_pool=key != 'daily-grand')
+        source = (f'https://www.playnow.com/lottery/{key}-winning-numbers/'
+                  f'?date={draw_day.day}/{draw_day.month}/{draw_day.year}')
+        result.append(_record(draw_day.isoformat(), [balls], source, row['drawNbr']))
     return result
 
 
@@ -215,7 +232,10 @@ def _available(game, since, strict):
     today = datetime.now(timezone.utc).astimezone(ZoneInfo(ZONES[country])).date()
     if since > today:
         return []
-    rows = {'us': _us, 'ca': _ca, 'uk': _uk, 'au': _au}[country](game, since)
+    if country == 'ca':
+        rows = _ca(game, since, today)
+    else:
+        rows = {'us': _us, 'uk': _uk, 'au': _au}[country](game, since)
     _check(rows, f"{game['name']} archive returned no completed results")
     if strict:
         _check(min(row['date'] for row in rows) <= since.isoformat(),

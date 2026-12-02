@@ -27,16 +27,31 @@ class NewsParsingTests(TestCase):
         self.assertEqual(rows[0]["url"], "https://www.powerball.com/recent")
         self.assertEqual(rows[0]["language"], "en")
 
-    def test_wclc_and_allwyn_parse_publisher_cards(self):
-        ca = ('<div class="mediaWinnerReleaseInnerContainer"><div class="mediaWinnerReleaseDetails">'
-              '<div class="mediaWinnerReleasePubDate"> Fri Nov 20 10:00:00 CST 2026 </div>'
-              '<div class="mediaWinnerReleaseTitle"><a href="/media-centre/recent-winner-releases/'
-              'winner-releases/lotto-649-win.htm">LOTTO 6/49 win!</a></div></div></div>')
+    def test_wclc_uses_dates_and_links_from_new_official_news_cards(self):
+        winner = ('<a href="/news/winners/lotto-649-win" class="blog42_item-link w-inline-block">'
+                  '<div class="date"><div class="text-size-small text-weight-semibold">November 25, 2026</div>'
+                  '<div>,</div></div><h3 class="heading-style-h5 is-link">LOTTO 6/49 win!</h3></a>')
+        corporate = ('<a href="/news/corporate/lotto-max-update" class="blog65_item-link w-inline-block">'
+                     '<div class="tag is-text date">November 24, 2026</div>'
+                     '<h3 class="heading-style-h5 is-link">LOTTO MAX update &amp; results</h3></a>')
+        with patch.object(news, "_download", return_value=winner + corporate + winner):
+            rows = news.collect_news("ca", date(2026, 11, 23), date(2026, 11, 29))
+            self.assertEqual(news.collect_news("ca", date(2026, 11, 30), date(2026, 12, 6)), [])
+        self.assertEqual([(r["date"], r["title"], r["url"]) for r in rows], [
+            ("2026-11-25", "LOTTO 6/49 win!", "https://www.wclc.com/news/winners/lotto-649-win"),
+            ("2026-11-24", "LOTTO MAX update & results", "https://www.wclc.com/news/corporate/lotto-max-update"),
+        ])
+        for invalid in (winner.replace('class="date"', 'class="unknown"'),
+                        winner.replace('November 25, 2026', 'unavailable'),
+                        winner.replace('/news/winners/', 'https://example.org/news/winners/')):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                news._wclc(corporate + invalid)
+
+    def test_allwyn_parses_publisher_cards(self):
         uk = ('<div role="listitem" class="w-dyn-item"><p class="l-featured_heading">'
               'National Lottery announces a draw update</p><div class="l-post_upper">'
               '<div class="l-featured_post-date">November 24, 2026</div></div>'
               '<a href="/insights/national-lottery-draw-update" class="l-button">Read more</a></div>')
-        self.assertEqual(news._wclc(ca)[0]["date"], "2026-11-20")
         self.assertEqual(news._allwyn(uk)[0]["url"],
                          "https://www.allwyn.co.uk/insights/national-lottery-draw-update")
 

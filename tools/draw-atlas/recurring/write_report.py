@@ -35,7 +35,7 @@ def localized(game, language, draws):
     edition = game["country"]
     identity = current.get("drawNo")
     sources = []
-    source_name = {"us": "New York Lottery", "ca": "WCLC", "uk": "The National Lottery",
+    source_name = {"us": "New York Lottery", "ca": "BCLC PlayNow", "uk": "The National Lottery",
                    "au": "Lotterywest", "in": "കേരള സംസ്ഥാന ഭാഗ്യക്കുറി വകുപ്പ്",
                    "kr": "동행복권", "jp": "楽天銀行 宝くじ"}[edition]
     for event in (current, previous):

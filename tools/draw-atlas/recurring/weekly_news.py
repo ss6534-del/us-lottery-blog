@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 SOURCES = {
     "us": ("https://www.powerball.com/latest-news", "www.powerball.com", "en"),
-    "ca": ("https://www.wclc.com/media-centre/recent-winner-releases.htm", "www.wclc.com", "en"),
+    "ca": ("https://www.wclc.com/news", "www.wclc.com", "en"),
     "uk": ("https://www.allwyn.co.uk/news", "www.allwyn.co.uk", "en"),
     "au": ("https://www.lotterywest.wa.gov.au/lotterywest/media-centre", "www.lotterywest.wa.gov.au", "en"),
     "in": ("https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=100&orderby=date&order=desc&search=" +
@@ -41,12 +41,7 @@ def _plain(value):
 
 
 def _date(value, style):
-    if style == "ca":
-        match = re.fullmatch(r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Za-z]{3})\s+(\d{1,2})\s+\d\d:\d\d:\d\d\s+[A-Z]{2,4}\s+(\d{4})", value.strip())
-        if not match:
-            raise ValueError("Invalid WCLC publication date")
-        return datetime.strptime(" ".join(match.groups()), "%b %d %Y").date()
-    formats = {"us": "%B %d, %Y", "uk": "%B %d, %Y",
+    formats = {"us": "%B %d, %Y", "ca": "%B %d, %Y", "uk": "%B %d, %Y",
                "au": "%d %B %Y", "kr": "%Y%m%d", "jp": "%Y/%m/%d",
                "in": "%d-%m-%Y"}
     return datetime.strptime(value.strip(), formats[style]).date()
@@ -102,13 +97,21 @@ def _powerball(document):
 
 
 def _wclc(document):
-    pieces = re.split(r'<div\s+class="mediaWinnerReleaseInnerContainer"', document, flags=re.I)[1:]
+    cards = re.finditer(
+        r'<a\b(?=[^>]*\bclass="[^"]*\bblog(?:42|65)_item-link\b)[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>',
+        document, re.S | re.I)
     rows = []
-    for piece in pieces:
-        day = re.search(r'<div\s+class="mediaWinnerReleasePubDate">\s*([^<]+)', piece)
-        heading = re.search(r'<div\s+class="mediaWinnerReleaseTitle">\s*<a\s+href="([^"]+)">(.*?)</a>', piece, re.S)
-        if day and heading:
-            rows.append(_item("ca", heading[2], heading[1], _date(_plain(day[1]), "ca")))
+    for card in cards:
+        # Winner cards nest the date in a child div; corporate releases show it directly.
+        day = re.search(r'<div class="(?:date|tag is-text date)">\s*(?:<div\b[^>]*>)?\s*([^<]+)</div>',
+                        card[2], re.S)
+        heading = re.search(r'<h3\b[^>]*>(.*?)</h3>', card[2], re.S)
+        if not day or not heading:
+            raise ValueError("Missing WCLC publication date or headline")
+        item = _item("ca", heading[1], card[1], _date(_plain(day[1]), "ca"))
+        if not re.fullmatch(r"/news/(?:winners|corporate)/[a-z0-9-]+", urlsplit(item["url"]).path):
+            raise ValueError("Unexpected WCLC news article path")
+        rows.append(item)
     if not rows:
         raise ValueError("WCLC news releases were not found")
     return rows
