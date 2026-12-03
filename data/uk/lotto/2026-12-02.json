@@ -1,0 +1,29 @@
+{
+  "game": "lotto",
+  "date": "2026-12-02",
+  "numbers": [
+    5,
+    27,
+    28,
+    29,
+    31,
+    33
+  ],
+  "special": [
+    8
+  ],
+  "round2": {
+    "numbers": [
+      8,
+      15,
+      20,
+      22,
+      25,
+      45
+    ],
+    "special": [
+      35
+    ]
+  },
+  "sourceUrl": "https://www.lottery.co.uk/lotto/results-02-12-2026"
+}
