@@ -1,0 +1,360 @@
+{
+  "gameId": "nylotto",
+  "month": "2026-11",
+  "monthName": "November 2026",
+  "title": "NY Lotto in November 2026 — Every Draw, Hot Numbers & Patterns",
+  "draws": [
+    {
+      "date": "2026-11-28",
+      "white": [
+        20,
+        24,
+        26,
+        30,
+        47,
+        49
+      ],
+      "special": 16
+    },
+    {
+      "date": "2026-11-25",
+      "white": [
+        22,
+        26,
+        29,
+        30,
+        55,
+        57
+      ],
+      "special": 25
+    },
+    {
+      "date": "2026-11-21",
+      "white": [
+        19,
+        29,
+        44,
+        48,
+        49,
+        59
+      ],
+      "special": 47
+    },
+    {
+      "date": "2026-11-18",
+      "white": [
+        34,
+        35,
+        38,
+        40,
+        47,
+        59
+      ],
+      "special": 56
+    },
+    {
+      "date": "2026-11-14",
+      "white": [
+        6,
+        21,
+        23,
+        41,
+        44,
+        50
+      ],
+      "special": 42
+    },
+    {
+      "date": "2026-11-11",
+      "white": [
+        9,
+        22,
+        36,
+        46,
+        53,
+        56
+      ],
+      "special": 47
+    },
+    {
+      "date": "2026-11-07",
+      "white": [
+        6,
+        24,
+        28,
+        46,
+        53,
+        56
+      ],
+      "special": 36
+    },
+    {
+      "date": "2026-11-04",
+      "white": [
+        5,
+        35,
+        44,
+        52,
+        57,
+        59
+      ],
+      "special": 49
+    }
+  ],
+  "stats": {
+    "window": 8,
+    "latest": {
+      "date": "2026-11-28",
+      "white": [
+        20,
+        24,
+        26,
+        30,
+        47,
+        49
+      ],
+      "special": 16
+    },
+    "previous": {
+      "date": "2026-11-25",
+      "white": [
+        22,
+        26,
+        29,
+        30,
+        55,
+        57
+      ],
+      "special": 25
+    },
+    "freq": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2,
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      0,
+      0,
+      0,
+      1,
+      2,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      3,
+      0,
+      2,
+      2,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      2,
+      0,
+      3
+    ],
+    "maxFreq": 3,
+    "hot": [
+      {
+        "num": 44,
+        "count": 3
+      },
+      {
+        "num": 59,
+        "count": 3
+      },
+      {
+        "num": 6,
+        "count": 2
+      },
+      {
+        "num": 22,
+        "count": 2
+      },
+      {
+        "num": 24,
+        "count": 2
+      },
+      {
+        "num": 26,
+        "count": 2
+      },
+      {
+        "num": 29,
+        "count": 2
+      }
+    ],
+    "cold": [
+      {
+        "num": 1,
+        "count": 0
+      },
+      {
+        "num": 2,
+        "count": 0
+      },
+      {
+        "num": 3,
+        "count": 0
+      },
+      {
+        "num": 4,
+        "count": 0
+      },
+      {
+        "num": 7,
+        "count": 0
+      },
+      {
+        "num": 8,
+        "count": 0
+      },
+      {
+        "num": 10,
+        "count": 0
+      }
+    ],
+    "overdue": [
+      {
+        "num": 1,
+        "gap": 8
+      },
+      {
+        "num": 2,
+        "gap": 8
+      },
+      {
+        "num": 3,
+        "gap": 8
+      },
+      {
+        "num": 4,
+        "gap": 8
+      },
+      {
+        "num": 7,
+        "gap": 8
+      },
+      {
+        "num": 8,
+        "gap": 8
+      },
+      {
+        "num": 10,
+        "gap": 8
+      }
+    ],
+    "oddSplit": {
+      "best": 3,
+      "pct": 38,
+      "avgOdd": 2.8
+    },
+    "lowSplit": {
+      "best": 3,
+      "pct": 50,
+      "lowMax": 29
+    },
+    "sum": {
+      "avg": 224,
+      "min": 185,
+      "max": 253,
+      "p25": 213,
+      "p75": 252
+    },
+    "consecutivePct": 38,
+    "repeatPct": 57,
+    "specialHot": [
+      {
+        "num": 47,
+        "count": 2
+      },
+      {
+        "num": 16,
+        "count": 1
+      },
+      {
+        "num": 25,
+        "count": 1
+      }
+    ]
+  },
+  "hot": [
+    {
+      "num": 44,
+      "count": 3
+    },
+    {
+      "num": 59,
+      "count": 3
+    },
+    {
+      "num": 6,
+      "count": 2
+    },
+    {
+      "num": 22,
+      "count": 2
+    },
+    {
+      "num": 24,
+      "count": 2
+    },
+    {
+      "num": 26,
+      "count": 2
+    },
+    {
+      "num": 29,
+      "count": 2
+    },
+    {
+      "num": 30,
+      "count": 2
+    }
+  ],
+  "ai": {
+    "postsGraded": 8,
+    "best": {
+      "date": "2026-11-04",
+      "label": "Overdue Watch",
+      "matches": 3,
+      "specialHit": false
+    },
+    "threePlus": 3
+  }
+}

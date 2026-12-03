@@ -1,0 +1,756 @@
+{
+  "date": "2026-12-02",
+  "title": "NY Take 5 & Millionaire for Life — Results & Predictions — December 2, 2026",
+  "intro": "Your daily roundup of New York's fast games for December 2, 2026: Take 5 (midday and evening) plus Millionaire for Life — latest results, quick hot/overdue reads, and AI picks for the next drawings.",
+  "sections": {
+    "take5_mid": {
+      "resultDate": "2026-12-02",
+      "targetDate": "2026-12-03",
+      "stats": {
+        "window": 50,
+        "latest": {
+          "date": "2026-12-02",
+          "white": [
+            4,
+            9,
+            10,
+            16,
+            23
+          ],
+          "special": null
+        },
+        "previous": {
+          "date": "2026-12-01",
+          "white": [
+            6,
+            14,
+            16,
+            29,
+            31
+          ],
+          "special": null
+        },
+        "freq": [
+          5,
+          6,
+          9,
+          5,
+          6,
+          5,
+          4,
+          9,
+          7,
+          2,
+          6,
+          5,
+          7,
+          12,
+          1,
+          10,
+          7,
+          3,
+          6,
+          11,
+          5,
+          9,
+          6,
+          8,
+          0,
+          8,
+          7,
+          8,
+          7,
+          10,
+          6,
+          7,
+          2,
+          5,
+          7,
+          9,
+          6,
+          6,
+          8
+        ],
+        "maxFreq": 12,
+        "hot": [
+          {
+            "num": 14,
+            "count": 12
+          },
+          {
+            "num": 20,
+            "count": 11
+          },
+          {
+            "num": 16,
+            "count": 10
+          },
+          {
+            "num": 30,
+            "count": 10
+          },
+          {
+            "num": 3,
+            "count": 9
+          },
+          {
+            "num": 8,
+            "count": 9
+          },
+          {
+            "num": 22,
+            "count": 9
+          }
+        ],
+        "cold": [
+          {
+            "num": 25,
+            "count": 0
+          },
+          {
+            "num": 15,
+            "count": 1
+          },
+          {
+            "num": 10,
+            "count": 2
+          },
+          {
+            "num": 33,
+            "count": 2
+          },
+          {
+            "num": 18,
+            "count": 3
+          },
+          {
+            "num": 7,
+            "count": 4
+          },
+          {
+            "num": 1,
+            "count": 5
+          }
+        ],
+        "overdue": [
+          {
+            "num": 25,
+            "gap": 50
+          },
+          {
+            "num": 15,
+            "gap": 41
+          },
+          {
+            "num": 21,
+            "gap": 27
+          },
+          {
+            "num": 18,
+            "gap": 24
+          },
+          {
+            "num": 33,
+            "gap": 20
+          },
+          {
+            "num": 19,
+            "gap": 16
+          },
+          {
+            "num": 35,
+            "gap": 14
+          }
+        ],
+        "oddSplit": {
+          "best": 2,
+          "pct": 28,
+          "avgOdd": 2.2
+        },
+        "lowSplit": {
+          "best": 2,
+          "pct": 44,
+          "lowMax": 19
+        },
+        "sum": {
+          "avg": 102,
+          "min": 46,
+          "max": 159,
+          "p25": 85,
+          "p75": 117
+        },
+        "consecutivePct": 36,
+        "repeatPct": 57,
+        "specialHot": []
+      },
+      "sets": [
+        {
+          "label": "Hot Streak",
+          "description": "Weighted toward the most frequent numbers of the last 50 draws.",
+          "white": [
+            9,
+            20,
+            25,
+            27,
+            39
+          ],
+          "special": null
+        },
+        {
+          "label": "Balanced Mix",
+          "description": "Follows the dominant odd/even and low/high pattern with a typical sum range.",
+          "white": [
+            9,
+            16,
+            25,
+            26,
+            32
+          ],
+          "special": null
+        },
+        {
+          "label": "Overdue Watch",
+          "description": "Blends the longest-absent numbers with a hot-number core.",
+          "white": [
+            6,
+            15,
+            18,
+            24,
+            25
+          ],
+          "special": null
+        }
+      ],
+      "scorecard": {
+        "forDate": "2026-12-02",
+        "sets": [
+          {
+            "label": "Hot Streak",
+            "matches": 2,
+            "specialHit": false
+          },
+          {
+            "label": "Balanced Mix",
+            "matches": 0,
+            "specialHit": false
+          },
+          {
+            "label": "Overdue Watch",
+            "matches": 1,
+            "specialHit": false
+          }
+        ]
+      }
+    },
+    "take5_eve": {
+      "resultDate": "2026-12-02",
+      "targetDate": "2026-12-03",
+      "stats": {
+        "window": 50,
+        "latest": {
+          "date": "2026-12-02",
+          "white": [
+            9,
+            15,
+            19,
+            24,
+            27
+          ],
+          "special": null
+        },
+        "previous": {
+          "date": "2026-12-01",
+          "white": [
+            4,
+            9,
+            13,
+            15,
+            32
+          ],
+          "special": null
+        },
+        "freq": [
+          8,
+          7,
+          12,
+          9,
+          5,
+          5,
+          5,
+          6,
+          8,
+          6,
+          7,
+          6,
+          5,
+          7,
+          7,
+          4,
+          2,
+          3,
+          7,
+          7,
+          6,
+          9,
+          5,
+          8,
+          5,
+          5,
+          9,
+          5,
+          9,
+          7,
+          9,
+          7,
+          6,
+          3,
+          3,
+          6,
+          7,
+          9,
+          6
+        ],
+        "maxFreq": 12,
+        "hot": [
+          {
+            "num": 3,
+            "count": 12
+          },
+          {
+            "num": 4,
+            "count": 9
+          },
+          {
+            "num": 22,
+            "count": 9
+          },
+          {
+            "num": 27,
+            "count": 9
+          },
+          {
+            "num": 29,
+            "count": 9
+          },
+          {
+            "num": 31,
+            "count": 9
+          },
+          {
+            "num": 38,
+            "count": 9
+          }
+        ],
+        "cold": [
+          {
+            "num": 17,
+            "count": 2
+          },
+          {
+            "num": 18,
+            "count": 3
+          },
+          {
+            "num": 34,
+            "count": 3
+          },
+          {
+            "num": 35,
+            "count": 3
+          },
+          {
+            "num": 16,
+            "count": 4
+          },
+          {
+            "num": 5,
+            "count": 5
+          },
+          {
+            "num": 6,
+            "count": 5
+          }
+        ],
+        "overdue": [
+          {
+            "num": 18,
+            "gap": 39
+          },
+          {
+            "num": 16,
+            "gap": 24
+          },
+          {
+            "num": 21,
+            "gap": 20
+          },
+          {
+            "num": 5,
+            "gap": 14
+          },
+          {
+            "num": 25,
+            "gap": 13
+          },
+          {
+            "num": 6,
+            "gap": 11
+          },
+          {
+            "num": 2,
+            "gap": 10
+          }
+        ],
+        "oddSplit": {
+          "best": 2,
+          "pct": 44,
+          "avgOdd": 2.6
+        },
+        "lowSplit": {
+          "best": 2,
+          "pct": 34,
+          "lowMax": 19
+        },
+        "sum": {
+          "avg": 98,
+          "min": 44,
+          "max": 148,
+          "p25": 78,
+          "p75": 118
+        },
+        "consecutivePct": 42,
+        "repeatPct": 55,
+        "specialHot": []
+      },
+      "sets": [
+        {
+          "label": "Hot Streak",
+          "description": "Weighted toward the most frequent numbers of the last 50 draws.",
+          "white": [
+            3,
+            7,
+            11,
+            12,
+            27
+          ],
+          "special": null
+        },
+        {
+          "label": "Balanced Mix",
+          "description": "Follows the dominant odd/even and low/high pattern with a typical sum range.",
+          "white": [
+            8,
+            13,
+            23,
+            28,
+            30
+          ],
+          "special": null
+        },
+        {
+          "label": "Overdue Watch",
+          "description": "Blends the longest-absent numbers with a hot-number core.",
+          "white": [
+            3,
+            7,
+            21,
+            26,
+            38
+          ],
+          "special": null
+        }
+      ],
+      "scorecard": {
+        "forDate": "2026-12-02",
+        "sets": [
+          {
+            "label": "Hot Streak",
+            "matches": 1,
+            "specialHit": false
+          },
+          {
+            "label": "Balanced Mix",
+            "matches": 1,
+            "specialHit": false
+          },
+          {
+            "label": "Overdue Watch",
+            "matches": 0,
+            "specialHit": false
+          }
+        ]
+      }
+    },
+    "millionaire": {
+      "resultDate": "2026-12-02",
+      "targetDate": "2026-12-03",
+      "stats": {
+        "window": 50,
+        "latest": {
+          "date": "2026-12-02",
+          "white": [
+            8,
+            11,
+            29,
+            42,
+            56
+          ],
+          "special": 5
+        },
+        "previous": {
+          "date": "2026-12-01",
+          "white": [
+            1,
+            15,
+            37,
+            47,
+            48
+          ],
+          "special": 3
+        },
+        "freq": [
+          2,
+          4,
+          2,
+          0,
+          2,
+          6,
+          4,
+          4,
+          4,
+          7,
+          7,
+          3,
+          4,
+          5,
+          9,
+          6,
+          5,
+          3,
+          4,
+          4,
+          3,
+          6,
+          5,
+          2,
+          2,
+          4,
+          8,
+          7,
+          7,
+          5,
+          2,
+          5,
+          7,
+          5,
+          5,
+          2,
+          9,
+          6,
+          3,
+          5,
+          7,
+          3,
+          3,
+          3,
+          1,
+          5,
+          6,
+          5,
+          0,
+          3,
+          7,
+          5,
+          4,
+          4,
+          2,
+          3,
+          3,
+          3
+        ],
+        "maxFreq": 9,
+        "hot": [
+          {
+            "num": 15,
+            "count": 9
+          },
+          {
+            "num": 37,
+            "count": 9
+          },
+          {
+            "num": 27,
+            "count": 8
+          },
+          {
+            "num": 10,
+            "count": 7
+          },
+          {
+            "num": 11,
+            "count": 7
+          },
+          {
+            "num": 28,
+            "count": 7
+          },
+          {
+            "num": 29,
+            "count": 7
+          }
+        ],
+        "cold": [
+          {
+            "num": 4,
+            "count": 0
+          },
+          {
+            "num": 49,
+            "count": 0
+          },
+          {
+            "num": 45,
+            "count": 1
+          },
+          {
+            "num": 1,
+            "count": 2
+          },
+          {
+            "num": 3,
+            "count": 2
+          },
+          {
+            "num": 5,
+            "count": 2
+          },
+          {
+            "num": 24,
+            "count": 2
+          }
+        ],
+        "overdue": [
+          {
+            "num": 4,
+            "gap": 50
+          },
+          {
+            "num": 49,
+            "gap": 50
+          },
+          {
+            "num": 25,
+            "gap": 33
+          },
+          {
+            "num": 58,
+            "gap": 32
+          },
+          {
+            "num": 36,
+            "gap": 29
+          },
+          {
+            "num": 45,
+            "gap": 29
+          },
+          {
+            "num": 3,
+            "gap": 23
+          }
+        ],
+        "oddSplit": {
+          "best": 3,
+          "pct": 32,
+          "avgOdd": 2.5
+        },
+        "lowSplit": {
+          "best": 2,
+          "pct": 28,
+          "lowMax": 29
+        },
+        "sum": {
+          "avg": 146,
+          "min": 75,
+          "max": 219,
+          "p25": 120,
+          "p75": 171
+        },
+        "consecutivePct": 30,
+        "repeatPct": 31,
+        "specialHot": [
+          {
+            "num": 1,
+            "count": 13
+          },
+          {
+            "num": 3,
+            "count": 13
+          },
+          {
+            "num": 5,
+            "count": 11
+          }
+        ]
+      },
+      "sets": [
+        {
+          "label": "Hot Streak",
+          "description": "Weighted toward the most frequent numbers of the last 50 draws.",
+          "white": [
+            9,
+            12,
+            15,
+            17,
+            25
+          ],
+          "special": 5
+        },
+        {
+          "label": "Balanced Mix",
+          "description": "Follows the dominant odd/even and low/high pattern with a typical sum range.",
+          "white": [
+            10,
+            22,
+            33,
+            35,
+            51
+          ],
+          "special": 1
+        },
+        {
+          "label": "Overdue Watch",
+          "description": "Blends the longest-absent numbers with a hot-number core.",
+          "white": [
+            3,
+            9,
+            27,
+            46,
+            53
+          ],
+          "special": 1
+        }
+      ],
+      "scorecard": {
+        "forDate": "2026-12-02",
+        "sets": [
+          {
+            "label": "Hot Streak",
+            "matches": 0,
+            "specialHit": true
+          },
+          {
+            "label": "Balanced Mix",
+            "matches": 0,
+            "specialHit": false
+          },
+          {
+            "label": "Overdue Watch",
+            "matches": 0,
+            "specialHit": false
+          }
+        ]
+      }
+    }
+  }
+}

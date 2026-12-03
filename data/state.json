@@ -1,16 +1,16 @@
 {
-  "powerball": "2026-11-30",
+  "powerball": "2026-12-02",
   "mega": "2026-12-01",
-  "nylotto": "2026-11-28",
-  "take5_mid": "2026-12-01",
-  "take5_eve": "2026-12-01",
-  "millionaire": "2026-12-01",
-  "recap_powerball": "2026-10",
+  "nylotto": "2026-12-02",
+  "take5_mid": "2026-12-02",
+  "take5_eve": "2026-12-02",
+  "millionaire": "2026-12-02",
+  "recap_powerball": "2026-11",
   "recap_mega": "2026-11",
-  "recap_nylotto": "2026-10",
+  "recap_nylotto": "2026-11",
   "analysis_powerball": "2026-11-30",
   "analysis_mega": "2026-11-30",
-  "analysis_nylotto": "2026-11-23",
+  "analysis_nylotto": "2026-11-30",
   "_social": {
     "date": "2026-07-25",
     "count": 0,
@@ -127,8 +127,8 @@
     ]
   },
   "_news": {
-    "date": "2026-11-29",
-    "topic": "parity-extreme:take5_eve:even-2026-11-29"
+    "date": "2026-12-02",
+    "topic": "repeat-number:take5_eve:9-15"
   },
   "_promo": {
     "week": "2026-W30",

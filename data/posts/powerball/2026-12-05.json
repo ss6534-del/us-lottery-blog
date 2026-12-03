@@ -1,0 +1,371 @@
+{
+  "gameId": "powerball",
+  "title": "Powerball Predictions for December 5, 2026 — Hot & Cold Numbers, AI Picks",
+  "resultDate": "2026-12-02",
+  "targetDate": "2026-12-05",
+  "publishedDate": "2026-12-02",
+  "prose": {
+    "intro": "The numbers are in, and our models have already crunched them. Here is the full breakdown ahead of the Powerball drawing on December 5, 2026.",
+    "recap": "Before looking ahead, here is the latest result at a glance:",
+    "hot": "Over the last 50 draws, these numbers have shown up more often than any others. Streaks never last forever, but hot numbers are where frequency players start:",
+    "cold": "Every draw pool has its sleepers. These numbers have been absent the longest:",
+    "patterns": "Beyond single numbers, the shape of winning lines has been remarkably consistent:",
+    "predictionsLead": "Here are this draw's AI-generated lines. Five sets, five different logics — hot chasing, balance, overdue hunting, pattern mirroring and one pure wildcard:",
+    "outro": "If you play regularly, let the app do the heavy lifting: live results, AI number generation and automatic winning-ticket alerts, all free in AI Lottery Hub.",
+    "insight": "Watch the carry-over: 1 appeared in back-to-back draws. And 39 finally woke up, ending a 37-draw drought."
+  },
+  "stats": {
+    "window": 50,
+    "latest": {
+      "date": "2026-12-02",
+      "white": [
+        1,
+        28,
+        34,
+        39,
+        44
+      ],
+      "special": 16
+    },
+    "previous": {
+      "date": "2026-11-30",
+      "white": [
+        1,
+        4,
+        32,
+        51,
+        68
+      ],
+      "special": 23
+    },
+    "freq": [
+      5,
+      3,
+      4,
+      7,
+      4,
+      2,
+      3,
+      4,
+      4,
+      2,
+      3,
+      2,
+      5,
+      3,
+      6,
+      4,
+      4,
+      5,
+      4,
+      1,
+      5,
+      1,
+      5,
+      2,
+      4,
+      3,
+      2,
+      3,
+      6,
+      2,
+      3,
+      5,
+      4,
+      4,
+      2,
+      3,
+      4,
+      3,
+      2,
+      4,
+      3,
+      6,
+      2,
+      6,
+      5,
+      1,
+      2,
+      3,
+      5,
+      4,
+      6,
+      1,
+      2,
+      4,
+      5,
+      5,
+      6,
+      7,
+      2,
+      2,
+      3,
+      2,
+      1,
+      5,
+      5,
+      2,
+      4,
+      5,
+      4
+    ],
+    "maxFreq": 7,
+    "hot": [
+      {
+        "num": 4,
+        "count": 7
+      },
+      {
+        "num": 58,
+        "count": 7
+      },
+      {
+        "num": 15,
+        "count": 6
+      },
+      {
+        "num": 29,
+        "count": 6
+      },
+      {
+        "num": 42,
+        "count": 6
+      },
+      {
+        "num": 44,
+        "count": 6
+      },
+      {
+        "num": 51,
+        "count": 6
+      }
+    ],
+    "cold": [
+      {
+        "num": 20,
+        "count": 1
+      },
+      {
+        "num": 22,
+        "count": 1
+      },
+      {
+        "num": 46,
+        "count": 1
+      },
+      {
+        "num": 52,
+        "count": 1
+      },
+      {
+        "num": 63,
+        "count": 1
+      },
+      {
+        "num": 6,
+        "count": 2
+      },
+      {
+        "num": 10,
+        "count": 2
+      }
+    ],
+    "overdue": [
+      {
+        "num": 63,
+        "gap": 47
+      },
+      {
+        "num": 10,
+        "gap": 39
+      },
+      {
+        "num": 20,
+        "gap": 34
+      },
+      {
+        "num": 30,
+        "gap": 30
+      },
+      {
+        "num": 52,
+        "gap": 29
+      },
+      {
+        "num": 6,
+        "gap": 27
+      },
+      {
+        "num": 59,
+        "gap": 26
+      }
+    ],
+    "oddSplit": {
+      "best": 2,
+      "pct": 34,
+      "avgOdd": 2.7
+    },
+    "lowSplit": {
+      "best": 3,
+      "pct": 32,
+      "lowMax": 34
+    },
+    "sum": {
+      "avg": 175,
+      "min": 93,
+      "max": 268,
+      "p25": 146,
+      "p75": 208
+    },
+    "consecutivePct": 24,
+    "repeatPct": 22,
+    "specialHot": [
+      {
+        "num": 23,
+        "count": 5
+      },
+      {
+        "num": 9,
+        "count": 4
+      },
+      {
+        "num": 2,
+        "count": 3
+      }
+    ]
+  },
+  "hot10": [
+    {
+      "num": 4,
+      "count": 7
+    },
+    {
+      "num": 58,
+      "count": 7
+    },
+    {
+      "num": 15,
+      "count": 6
+    },
+    {
+      "num": 29,
+      "count": 6
+    },
+    {
+      "num": 42,
+      "count": 6
+    },
+    {
+      "num": 44,
+      "count": 6
+    },
+    {
+      "num": 51,
+      "count": 6
+    },
+    {
+      "num": 57,
+      "count": 6
+    },
+    {
+      "num": 1,
+      "count": 5
+    },
+    {
+      "num": 13,
+      "count": 5
+    }
+  ],
+  "sets": [
+    {
+      "label": "Hot Streak",
+      "description": "Weighted toward the most frequent numbers of the last 50 draws.",
+      "white": [
+        17,
+        25,
+        33,
+        44,
+        49
+      ],
+      "special": 2
+    },
+    {
+      "label": "Balanced Mix",
+      "description": "Follows the dominant odd/even and low/high pattern with a typical sum range.",
+      "white": [
+        7,
+        10,
+        34,
+        57,
+        60
+      ],
+      "special": 2
+    },
+    {
+      "label": "Overdue Watch",
+      "description": "Blends the longest-absent numbers with a hot-number core.",
+      "white": [
+        19,
+        21,
+        25,
+        38,
+        68
+      ],
+      "special": 4
+    },
+    {
+      "label": "Pattern Play",
+      "description": "Mirrors recent structural trends (consecutive pairs, repeats).",
+      "white": [
+        2,
+        16,
+        24,
+        40,
+        54
+      ],
+      "special": 9
+    },
+    {
+      "label": "Wildcard",
+      "description": "A pure random spread across the full number pool.",
+      "white": [
+        15,
+        35,
+        43,
+        50,
+        55
+      ],
+      "special": 4
+    }
+  ],
+  "scorecard": {
+    "forDate": "2026-12-02",
+    "sets": [
+      {
+        "label": "Hot Streak",
+        "matches": 0,
+        "specialHit": false
+      },
+      {
+        "label": "Balanced Mix",
+        "matches": 0,
+        "specialHit": false
+      },
+      {
+        "label": "Overdue Watch",
+        "matches": 0,
+        "specialHit": false
+      },
+      {
+        "label": "Pattern Play",
+        "matches": 0,
+        "specialHit": false
+      },
+      {
+        "label": "Wildcard",
+        "matches": 0,
+        "specialHit": false
+      }
+    ]
+  }
+}
