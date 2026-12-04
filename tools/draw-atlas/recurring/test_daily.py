@@ -1,4 +1,5 @@
 import json
+from datetime import date, datetime, timedelta, timezone
 from contextlib import redirect_stderr, redirect_stdout
 import io
 from pathlib import Path
@@ -6,6 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import daily
+from draw_calendar import DrawTarget
 from write_report import make_report
 
 
@@ -110,14 +112,49 @@ class DailyRunnerTests(unittest.TestCase):
         au = {**game('au', 'saturday-lotto'), 'after': '2027-01-09'}
         config = {**CONFIG, 'games': [self.game, au]}
         au_draws = [draw('2027-01-09', 22), draw('2027-01-16', 23)]
+        now = datetime(2027, 1, 17, tzinfo=timezone.utc)
+        target = DrawTarget(date(2027, 1, 23), '', now + timedelta(days=6),
+                            ('2027-01-16', ''), 'https://www.lotterywest.wa.gov.au/')
+        ny_target = DrawTarget(now.date(), 'midday', now + timedelta(hours=12),
+                               ('2027-01-16', 'evening'), 'https://nylottery.ny.gov/')
+        au_key = daily.preview_key(au, target)
         with patch.object(daily.FEED, 'inventory', return_value=(set(), [])), \
                 patch.object(daily.Path, 'read_text', return_value=json.dumps(config)), \
                 patch.object(daily.discover_west, 'history', side_effect=[ValueError('unavailable'), au_draws]), \
                 patch.object(daily.BloggerClient, 'from_env') as client, \
-                patch.object(daily, 'render', return_value='<article>'), \
+                patch.object(daily, 'next_target', side_effect=[ny_target, target]), \
+                patch.object(daily, 'make_preview', return_value={'key': au_key, 'title': 'Upcoming'}), \
                 patch.dict(daily.os.environ, {'GITHUB_STEP_SUMMARY': ''}), \
                 redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as errors:
-            self.assertEqual(daily.run(False), 1)
+            self.assertEqual(daily.run(False, clock=lambda: now), 1)
         self.assertIn('us/take-5', errors.getvalue())
-        self.assertIn(daily.identity(au, au_draws[-1]), output.getvalue())
+        self.assertIn(au_key, output.getvalue(), errors.getvalue())
         client.assert_not_called()
+
+    def test_preview_identity_and_publish_races(self):
+        now = datetime(2027, 1, 13, tzinfo=timezone.utc)
+        cutoff = now + timedelta(hours=12)
+        target = DrawTarget(now.date(), 'midday', cutoff, ('2027-01-12', 'evening'), 'https://nylottery.ny.gov/')
+        key = daily.preview_key(self.game, target)
+        self.summary['deferred'] = []
+        upcoming = {'key': key, 'title': 'Take 5 midday preview', 'content': '<article/>', 'labels': ['US']}
+        with patch.object(daily, 'next_target', return_value=target), \
+                patch.object(daily.discover_west, 'history', return_value=self.rows) as history, \
+                patch.object(daily, 'make_preview', return_value=upcoming) as compose:
+            def run(existing, clock=lambda: now):
+                daily.process_upcoming(self.game, self.edition, existing, self.client, self.summary, clock)
+            run({key})
+            history.assert_not_called()
+            # A late midday result cannot substitute for last night's missing evening result.
+            history.return_value = self.rows[:-1]
+            run(set())
+            compose.assert_not_called()
+            history.return_value = self.rows
+            # The time limit applies even when a fetch began before the deadline.
+            run(set(), iter([now, cutoff]).__next__)
+            self.client.publish_once.assert_not_called()
+            existing = {self.ids[-1]}
+            run(existing)
+            self.client.publish_once.assert_called_once_with(key, upcoming['title'], ['US'], '<article/>', before=cutoff)
+            self.assertIn(key, existing)
+            self.assertIn(key, self.summary['published'])

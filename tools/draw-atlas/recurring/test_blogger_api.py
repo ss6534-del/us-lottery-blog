@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request
 from unittest.mock import Mock, patch
 
-from blogger_api import BloggerClient, BloggerError, BloggerRateLimitError, STATUSES, _json, feed
+from blogger_api import BloggerClient, BloggerError, BloggerRateLimitError, PublicationWindowClosed, STATUSES, _json, feed
 
 
 KEY = 'atlas-jp-loto6-2026-11-26'
@@ -108,6 +108,20 @@ class RateLimitTests(unittest.TestCase):
     def wait(self, seconds):
         self.events.append(('wait', seconds))
         self.now += seconds
+
+    def test_pacing_delay_can_close_the_publication_window(self):
+        initial = datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)
+        self.client._posts = {}
+        self.client._expires = float('inf')
+        self.client._batch_attempts = 3
+        self.client._next_batch_at = self.now + 150
+        with patch('blogger_api.datetime') as wall, patch('blogger_api._json') as send:
+            wall.now.side_effect = lambda zone: initial + timedelta(seconds=self.now)
+            self.now = 0
+            with self.assertRaises(PublicationWindowClosed):
+                self.client.publish_once(KEY, 'ロト6', ['JP'], BODY, before=initial + timedelta(seconds=60))
+            send.assert_not_called()
+        self.assertNotIn(KEY, self.client._uncertain)
 
     def publish(self, key=KEY):
         return self.client.publish_once(key, 'ロト6', ['JP', 'ロト6'], BODY.replace(KEY, key))

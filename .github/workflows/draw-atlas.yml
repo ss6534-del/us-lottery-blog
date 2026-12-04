@@ -2,12 +2,14 @@ name: Draw Atlas daily Blogger reports
 
 on:
   schedule:
-    # After the previous evening's New York draws. 14:37 Asia/Seoul.
+    # Main upcoming-draw check at 14:37 Asia/Seoul.
     - cron: '37 5 * * *'
+    # Only Take 5, after the New York midday results and before the evening draw.
+    - cron: '37 22 * * *'
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish new draws to Draw Atlas (unchecked = preview only)'
+        description: 'Publish upcoming previews (or explicitly selected Canadian archive reports)'
         type: boolean
         default: false
       only_reports:
@@ -33,6 +35,7 @@ jobs:
     timeout-minutes: 50
     env:
       ONLY_REPORTS: ${{ inputs.only_reports || '' }}
+      SLOT_FLAG: ${{ github.event.schedule == '37 22 * * *' && '--take5-evening' || '' }}
     defaults:
       run:
         working-directory: tools/draw-atlas
@@ -66,24 +69,24 @@ jobs:
           fi
       - name: Preview reports using public sources
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish) || steps.config.outputs.ready != 'true' }}
-        run: python recurring/daily.py --only-reports "$ONLY_REPORTS"
+        run: python recurring/daily.py --only-reports "$ONLY_REPORTS" ${SLOT_FLAG}
       - name: Preview Korea's upcoming draw
         if: ${{ !cancelled() && steps.config.outcome == 'success' && env.ONLY_REPORTS == '' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish)) }}
         run: python recurring/korea_preview.py
       - name: Publish Korea's upcoming draw preview
-        if: ${{ !cancelled() && github.event_name == 'schedule' && steps.config.outputs.ready == 'true' }}
+        if: ${{ !cancelled() && env.SLOT_FLAG == '' && env.ONLY_REPORTS == '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
         env:
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: python recurring/korea_preview.py --publish
-      - name: Publish verified new reports
+      - name: Publish upcoming previews or the requested archive records
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
         env:
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
-        run: python recurring/daily.py --publish --only-reports "$ONLY_REPORTS"
+        run: python recurring/daily.py --publish --only-reports "$ONLY_REPORTS" ${SLOT_FLAG}
       - name: Report missing publishing authorization
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'false' }}
         run: |

@@ -1,7 +1,7 @@
-"""Collect completed draws and publish each new Draw Atlas report once."""
+"""Preview the next open draw. Explicit archive requests can recover Canadian result posts."""
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from importlib import import_module
 import json
 import os
@@ -14,7 +14,9 @@ from xml.etree import ElementTree as ET
 
 import discover_asia
 import discover_west
-from blogger_api import BloggerClient, BloggerError
+from blogger_api import BloggerClient, BloggerError, PublicationWindowClosed
+from draw_calendar import next_target
+from preview_report import make_preview, preview_key
 from write_report import make_report
 
 
@@ -61,6 +63,53 @@ def render(report):
             raise ValueError(process.stderr.strip())
         entry = ET.parse(target).find("{http://www.w3.org/2005/Atom}entry")
         return entry.findtext("{http://www.w3.org/2005/Atom}content")
+
+
+def process_upcoming(game, edition, existing, client, summary, clock, *, evening_only=False):
+    target = next_target(game, clock())
+    game_label = f"{game['country']}/{game['gameKey']}"
+    if target is None or (evening_only and target.slot != "evening"):
+        summary["deferred"].append(game_label + " (no open target)")
+        return
+    key = preview_key(game, target)
+    if key in existing:
+        summary["existing"].append(key)
+        return
+    country = game["country"]
+    archive = discover_asia if country in {"in", "jp"} else discover_west
+    count = 2 if country == "in" else 10
+    # Two months cover even weekly games. Date the window relative to the
+    # confirmed predecessor, including games rescheduled over holidays.
+    since = date.fromisoformat(target.previous[0]) - timedelta(weeks=5 if country == "in" else count)
+    rows = archive.history(game, since)
+    stamps = [stamp(row) for row in rows]
+    if stamps != sorted(set(stamps), key=position):
+        raise ValueError(f"Conflicting draw history for {key}")
+    if not rows or stamps[-1] != target.previous:
+        summary["deferred"].append(f"{key} (expected last result {target.previous})")
+        return
+    draws = list(reversed(rows[-count:]))
+    if country == "in":
+        draws = [discover_asia.hydrate(game, row) for row in draws]
+    report = make_preview(game, edition, draws, target)
+    if report["key"] != key:
+        raise ValueError("The rendered preview identifies a different draw")
+    now = clock()
+    if now >= target.cutoff or (client and target.operator_announced and next_target(game, now) != target):
+        summary["deferred"].append(key + " (draw closed or notice changed)")
+        return
+    if client is None:
+        summary["preview"].append(key)
+        print("Preview:", key, report["title"])
+        return
+    try:
+        saved = client.publish_once(key, report["title"], report["labels"], report["content"], before=target.cutoff)
+    except PublicationWindowClosed:
+        summary["deferred"].append(key + " (publication window closed)")
+        return
+    existing.add(key)
+    summary[saved["outcome"]].append(key)
+    print(saved["outcome"], key, saved["url"])
 
 
 def process_game(game, edition, existing, client, summary, targets=None):
@@ -120,13 +169,20 @@ def parse_targets(value, games):
     return targets
 
 
-def run(publish, only_reports=None):
+def run(publish, only_reports=None, *, take5_evening=False, clock=None):
     config = json.loads((HERE / "games.json").read_text(encoding="utf-8"))
     targets = parse_targets(only_reports, config["games"])
+    if targets is not None and take5_evening:
+        raise ValueError("An archive request and the evening draw are separate operations")
+    clock = clock or (lambda: datetime.now(timezone.utc))
     client = BloggerClient.from_env(paced_publishing=True) if publish else None
     existing = set(client.inventory() if client else FEED.inventory(None)[0])
-    summary = {"preview": [], "published": [], "existing": [], "errors": []}
+    summary = {"preview": [], "published": [], "existing": [], "deferred": [], "errors": []}
     for game in config["games"]:
+        if game["country"] == "kr":  # korea_preview.py handles this edition.
+            continue
+        if take5_evening and (game["country"], game["gameKey"]) != ("us", "take-5"):
+            continue
         pending = None
         if targets is not None:
             requested = targets.get((game["country"], game["gameKey"]), set())
@@ -135,7 +191,11 @@ def run(publish, only_reports=None):
             if not pending:
                 continue
         try:
-            process_game(game, config["editions"][game["country"]], existing, client, summary, pending)
+            edition = config["editions"][game["country"]]
+            if pending is None:
+                process_upcoming(game, edition, existing, client, summary, clock, evening_only=take5_evening)
+            else:
+                process_game(game, edition, existing, client, summary, pending)
             if pending:
                 missing = pending.difference(existing, summary["preview"])
                 if missing:
@@ -146,6 +206,8 @@ def run(publish, only_reports=None):
             print(f"{label}: {type(error).__name__}: {error}", file=sys.stderr)
     totals = ", ".join(f"{k}={len(v)}" for k, v in summary.items())
     print(totals)
+    for item in summary["deferred"]:
+        print("Deferred:", item)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             print("## Draw Atlas\n", totals, file=out)
@@ -159,8 +221,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--publish", action="store_true", help="Publish to the configured Blogger blog")
     cli.add_argument("--only-reports", metavar="ID,ID", help="Limit this run to the listed Canadian daily report IDs")
+    cli.add_argument("--take5-evening", action="store_true", help="Check only New York's upcoming evening Take 5 draw")
     try:
         args = cli.parse_args()
-        sys.exit(run(args.publish, args.only_reports))
+        sys.exit(run(args.publish, args.only_reports, take5_evening=args.take5_evening))
     except (BloggerError, OSError, ValueError, RuntimeError) as error:
         sys.exit(str(error))

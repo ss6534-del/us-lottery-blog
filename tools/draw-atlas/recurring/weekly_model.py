@@ -1,4 +1,4 @@
-"""Build one factual, localized weekly brief from completed official draws."""
+"""Prepare a dated weekly preview from an open draw and its completed history."""
 
 from collections import Counter
 from datetime import date, timedelta
@@ -11,11 +11,11 @@ from write_report import localized, name_for
 
 
 WEEKLY_LABELS = {
-    "en": "Weekly brief",
-    "fr": "Bilan hebdomadaire",
-    "ko": "주간 분석",
-    "ja": "週間分析",
-    "ml": "പ്രതിവാര അവലോകനം",
+    "en": "Weekly preview",
+    "fr": "Aperçu de la semaine",
+    "ko": "주간 추첨 예고",
+    "ja": "今週の抽せんガイド",
+    "ml": "ഈ ആഴ്ചയിലെ നറുക്കെടുപ്പ്",
 }
 
 SET_LABELS = {
@@ -90,17 +90,27 @@ def _valid_balls(values, count, maximum):
             len(set(values)) == count)
 
 
-def _validate(game, draws, week_start):
+SLOT_ORDER = {"": 0, "midday": 1, "evening": 2}
+
+
+def draw_order(row):
+    return row["date"], SLOT_ORDER[row.get("drawSlot", "")]
+
+
+def _validate(game, draws, week_start, target):
     if not isinstance(week_start, date) or week_start.weekday() != 0:
         raise ValueError("week_start must be the local Monday")
     if len(draws) < (2 if game["country"] == "in" else 3):
         raise ValueError("Not enough completed draws for a weekly comparison")
     dates = [date.fromisoformat(row["date"]) for row in draws]
-    stamps = [(row["date"], row.get("drawSlot", "")) for row in draws]
+    stamps = [draw_order(row) for row in draws]
     if stamps != sorted(set(stamps), reverse=True):
         raise ValueError("Draws must be newest first with no duplicate identity")
-    if dates[0] < week_start - timedelta(days=7) or dates[0] > week_start + timedelta(days=6):
-        raise ValueError("Latest confirmed result is outside this brief's date range")
+    if not week_start <= target.date <= week_start + timedelta(days=6):
+        raise ValueError("The previewed draw must be inside this edition's local week")
+    if ((draws[0]["date"], draws[0].get("drawSlot", "")) != target.previous or
+            stamps[0] >= (target.date.isoformat(), SLOT_ORDER[target.slot])):
+        raise ValueError("History must end at the completed draw immediately before the target")
     for row in draws:
         if not row.get("sourceUrl", "").startswith("https://"):
             raise ValueError("Each draw needs a verified HTTPS publisher URL")
@@ -161,9 +171,9 @@ def _sample_lines(game, week_start, stats, language):
     weighted = {number: frequency.get(number, 0) + 1 for number in all_main}
 
     def finish(main):
-        pool = [number for number in range(1, extra_max + 1)
-                if not same_pool or number not in main]
-        extra = sorted(rng.sample(pool, extra_count))
+        # A bonus ball or supplementary drawn from the same pool is allocated
+        # by the operator. Only separately selectable numbers belong on a line.
+        extra = [] if same_pool else sorted(rng.sample(range(1, extra_max + 1), extra_count))
         return sorted(main), extra
 
     first = list(hot)
@@ -209,38 +219,28 @@ def _ball_report(game, draws, week_start, language):
         "sum": {"min": min(sums), "max": max(sums), "average": round(sum(sums) / len(sums), 1)},
     }
     if game['country'] == 'uk' and any(len(row['rounds']) > 1 for row in window):
-        stats['roundNote'] = ('The rolling statistics and example combinations below use Round 1 '
-                              'from each draw date. The calendar-week comparison above includes both rounds when published.')
+        stats['roundNote'] = ('The historical statistics and example combinations use Round 1 '
+                              'from each draw date. The historical comparison includes both rounds when published.')
     stats["lead"] = _lead(lang, repeated, consecutive, hot, len(window))
-    game_name = name_for(game, lang)
-    week = week_start.isoformat()
     if lang == "ko":
-        title = f"{game_name} 주간 번호 노트 | {week} 주"
-        intro = f"{game_name}의 최근 {len(window)}회 추첨({stats['from']}~{stats['to']})을 살폈습니다. {stats['lead']}"
         section = f"최근 {len(window)}회 본번호의 출현 횟수와 직전 회차의 홀짝 구성, 합계를 비교했습니다. 아래 번호 조합은 과거 결과를 참고한 예시입니다."
         heading = "최근 추첨에서 보인 흐름"
     elif lang == "ja":
-        title = f"{game_name} 今週の数字ノート | {week}週"
-        intro = f"{game_name}の直近{len(window)}回（{stats['from']}〜{stats['to']}）を集計しました。{stats['lead']}"
         section = f"直近{len(window)}回の本数字の出現回数と、前回との共通数字・奇数と偶数の構成を整理しました。以下は過去の結果を参考にした組み合わせ例です。"
         heading = "直近の結果から見えること"
     elif lang == "fr":
-        title = f"{game_name} | Bilan de la semaine du {week}"
-        intro = f"Nous avons examiné les {len(window)} tirages de {game_name} du {stats['from']} au {stats['to']}. {stats['lead']}"
         section = f"Les fréquences des numéros principaux, la répartition pair/impair et les numéros communs aux deux derniers tirages sont calculés à partir de ces {len(window)} résultats. Les combinaisons ci-dessous sont des exemples tirés des données passées."
         heading = "Ce que montrent les tirages récents"
     else:
-        title = f"{game_name} weekly number notebook | Week of {week}"
-        intro = f"We reviewed {len(window)} completed {game_name} draws from {stats['from']} to {stats['to']}. {stats['lead']}"
         section = f"The main-number frequencies, odd/even split and overlap with the previous draw come from these {len(window)} results. The combinations below are examples drawn from the past results."
         heading = "What the recent draws show"
-    base.update(title=title, intro=intro, introEmphasis="", sections=[{"heading": heading, "text": section}],
+    base.update(introEmphasis="", sections=[{"heading": heading, "text": section}],
                 stats=stats, exampleSets=_sample_lines(game, week_start, stats, lang),
                 disclaimer=DISCLAIMERS[lang])
     return base
 
 
-def _ticket_report(game, draws, week_start):
+def _ticket_report(game, draws):
     base = localized(game, "ml", draws)
     window = draws[:6]
     tickets = [{"date": row["date"], "drawNo": row["drawNo"],
@@ -252,8 +252,6 @@ def _ticket_report(game, draws, week_start):
     lead = (f"{latest['date']}-ലെ {name} നറുക്കെടുപ്പിൽ ഒന്നാം സമ്മാനം ലഭിച്ചത് "
             f"{latest['series']} {latest['number']} എന്ന ടിക്കറ്റിനാണ്.")
     base.update(
-        title=f"{name} പ്രതിവാര ഫല അവലോകനം | {week_start.isoformat()}",
-        intro=lead + " സീരീസും ആറക്ക നമ്പറും ഒത്തുനോക്കുമ്പോഴേ ടിക്കറ്റ് ഫലം സ്ഥിരീകരിക്കാനാകൂ.",
         introEmphasis="",
         sections=[{"heading": "അടുത്ത കാലത്തെ ഫലങ്ങൾ",
                    "text": f"{tickets[-1]['date']} മുതൽ {latest['date']} വരെയുള്ള {len(tickets)} ഔദ്യോഗിക നറുക്കെടുപ്പുകളുടെ ഒന്നാം സമ്മാന ടിക്കറ്റ് വിവരങ്ങളാണ് താഴെ. അവസാന നാല് അക്കങ്ങൾ താരതമ്യം ചെയ്യാൻ കാണിച്ചിട്ടുണ്ട്."}],
@@ -279,8 +277,8 @@ def _game_week_note(game, current, previous, language):
         if game['country'] == 'us':
             return f'The red Powerball came from a separate pool. Its draw dates and values were {sequence}.'
         if language == 'fr':
-            return f'Pour le tirage classique du Lotto 6/49, on lit le numéro complémentaire après chaque date. Cette semaine, les résultats étaient {sequence}.'
-        return f'For the Lotto 6/49 Classic Draw, each date is followed by its bonus number. This week’s results were {sequence}.'
+            return f'Voici les numéros complémentaires des tirages classiques de cette période passée, avec leur date : {sequence}.'
+        return f'The bonus numbers for those completed Lotto 6/49 Classic Draws, by date, were {sequence}.'
     if game['country'] == 'uk' and key == 'lotto':
         pairs = [row for row in reversed(current) if len(row['rounds']) == 2]
         findings = []
@@ -303,7 +301,7 @@ def _game_week_note(game, current, previous, language):
         return f'この週に公表された1等の当せん口数は、{len(current)}回分の合計で{total:,}口でした。'
     if game['country'] == 'au':
         entries = 'entry' if total == 1 else 'entries'
-        text = f'Across this week’s published results, Lotterywest recorded {total:,} Division 1 winning {entries} nationally.'
+        text = f'Across those completed draws, Lotterywest recorded {total:,} Division 1 winning {entries} nationally.'
         if total and all('waWinners' in tier for tier in tiers):
             wa_total = sum(t["waWinners"] for t in tiers)
             text += (f' Western Australia accounted for {wa_total:,}.' if wa_total else
@@ -320,9 +318,9 @@ def _week_story(game, draws, monday, language):
     previous = [r for r in draws if previous_start <= r['date'] < start]
     period = f'{start} – {end}'
     name = name_for(game, language)
-    headings = {'en': f'{name} across the week', 'fr': f'La semaine du {name}',
-                'ko': f'한 주 동안의 {name}', 'ja': f'{name}の1週間',
-                'ml': f'{name} ഈ ആഴ്ച'}
+    headings = {'en': f'{name} archive · {period}', 'fr': f'Archives du {name} · {period}',
+                'ko': f'이전 추첨 기록 · {period}', 'ja': f'過去の抽せん記録 · {period}',
+                'ml': f'മുൻ നറുക്കെടുപ്പുകളുടെ രേഖ · {period}'}
     paragraphs = []
     if not current:
         empty = {
@@ -387,24 +385,80 @@ def _week_story(game, draws, monday, language):
     return {'heading': headings[language], 'paragraphs': paragraphs, 'sources': sources}
 
 
-def make_weekly_report(game, edition, draws, week_start):
+def _preview_lead(game, language, week_start, target, stats, latest):
+    start, end = week_start.isoformat(), (week_start + timedelta(days=6)).isoformat()
+    day, name = target.date.isoformat(), name_for(game, language)
+    serial = target.draw_no
+    if game["country"] == "kr" and (not serial and str(latest.get("drawNo", "")).isascii()
+            and str(latest.get("drawNo", "")).isdigit()
+            and target.date - date.fromisoformat(latest["date"]) == timedelta(days=7)):
+        serial = str(int(latest["drawNo"]) + 1)
+    draw = day + (f" ({target.slot})" if target.slot else "")
+    since, through, count = stats["from"], stats["to"], stats["count"]
+    if language == "ml":
+        issue = f" ({serial})" if serial else ""
+        return (f"{name}{issue} | {day} നറുക്കെടുപ്പിനുള്ള പ്രതിവാര ഗൈഡ്",
+                f"{start} മുതൽ {end} വരെയുള്ള ആഴ്ചയിൽ അടുത്ത {name}{issue} നറുക്കെടുപ്പ് {draw} തീയതിയിലാണ്. ഫലം വന്നാൽ ഏത് നറുക്കെടുപ്പ് നമ്പർ, "
+                f"ടിക്കറ്റ് സീരീസ്, ആറക്ക നമ്പർ എന്നിവയാണ് ഒത്തുനോക്കേണ്ടത്? താഴെയുള്ള {count} ഫലങ്ങൾ "
+                f"{since} മുതൽ {through} വരെയുള്ള പഴയ രേഖകളാണ്.")
+    if language == "ko":
+        issue = f" {serial}회" if serial else ""
+        return (f"{day} {name}{issue} | 주간 추첨 예고",
+                f"{start}~{end} 주간에 살펴볼 추첨일은 {draw}입니다. 추첨이 끝나면 지난 회차 본번호와 몇 개가 겹칠까요? "
+                f"비교할 수 있도록 {since}부터 {through}까지 확정된 {count}회 결과를 모았습니다.")
+    if language == "ja":
+        issue = f" 第{serial}回" if serial else ""
+        return (f"{day} {name}{issue}｜今週の抽せんガイド",
+                f"{start}〜{end}の週に注目するのは、{draw}の{name}{issue}です。前回と共通する本数字はいくつ出るでしょうか。"
+                f"結果が発表されたら照らし合わせられるよう、{since}から{through}までの過去{count}回をまとめました。")
+    if language == "fr":
+        return (f"{name} du {draw} | Tirage à suivre cette semaine",
+                f"Du {start} au {end}, le prochain tirage à suivre est celui du {draw}. Combien de numéros principaux seront communs "
+                f"avec le tirage précédent ? Voici les {count} résultats confirmés du {since} au {through} "
+                "pour faire la comparaison une fois les résultats publiés.")
+    question = {
+        ("us", "powerball"): "Will any white balls repeat, and what will the separate red Powerball be?",
+        ("ca", "lotto-649"): "Which main numbers will repeat from the last Classic Draw, and what will the bonus number be?",
+        ("uk", "lotto"): "How many of the previous draw’s six main numbers will appear again?",
+        ("au", "saturday-lotto"): "Which previous main numbers will repeat, and which numbers will be supplementaries?",
+    }.get((game["country"], game["gameKey"]), "How many of the main numbers will also have appeared in the preceding draw?")
+    return (f"{name} for {draw} | Weekly draw preview",
+            f"For the week of {start} to {end}, the next featured draw is {draw}. {question} Compare the new result when it arrives "
+            f"with the {count} completed draws from {since} to {through} below.")
+
+
+def make_weekly_report(game, edition, draws, week_start, target, as_of):
     """Return a weekly brief for one country's selected game.
 
     ``draws`` are verified, newest-first archive rows. Kerala rows must first be
     hydrated from the published department PDF by ``discover_asia.hydrate``.
     """
-    _validate(game, draws, week_start)
+    _validate(game, draws, week_start, target)
+    if as_of.tzinfo is None or as_of >= target.cutoff:
+        raise ValueError("The target draw must still be open when preparing its weekly preview")
+    today = as_of.astimezone(target.cutoff.tzinfo).date()
+    if date.fromisoformat(draws[0]["date"]) > today:
+        raise ValueError("Completed history may not include a future date")
+    past_monday = today - timedelta(days=today.weekday() + 7)
     country = game["country"]
-    report = (_ticket_report(game, draws, week_start) if country == "in" else
+    report = (_ticket_report(game, draws) if country == "in" else
               _ball_report(game, draws, week_start, edition["language"]))
-    report['weekStory'] = _week_story(game, draws, week_start, edition['language'].split('-')[0])
-    report.update(key=country, gameKey=game["gameKey"], date=draws[0]["date"],
+    lang = edition["language"].split("-")[0]
+    report["title"], report["intro"] = _preview_lead(game, lang, week_start, target, report["stats"], draws[0])
+    report["weekStory"] = _week_story(game, draws, past_monday, lang)
+    report.update(key=country, gameKey=game["gameKey"], date=target.date.isoformat(),
+                  targetSlot=target.slot, latestSlot=draws[0].get("drawSlot", ""),
                   weekStart=week_start.isoformat(),
-                  weeklyId=f"atlas-{country}-weekly-{week_start.isoformat()}",
-                  labels=[country.upper(), WEEKLY_LABELS[edition["language"].split("-")[0]]])
+                  weekEnd=(week_start + timedelta(days=6)).isoformat(), scheduleSource=target.source,
+                  newsThrough=(today - timedelta(days=1)).isoformat(),
+                  newsFrom=(today - timedelta(days=7)).isoformat(),
+                  weeklyId=f"atlas-{country}-weekly-preview-{week_start.isoformat()}",
+                  labels=[country.upper(), WEEKLY_LABELS[lang]])
     if edition.get("also"):
         report["fr"] = _ball_report(game, draws, week_start, edition["also"])
-        report["fr"]["weekStory"] = _week_story(game, draws, week_start, 'fr')
+        fr = report["fr"]
+        fr["title"], fr["intro"] = _preview_lead(game, "fr", week_start, target, fr["stats"], draws[0])
+        fr["weekStory"] = _week_story(game, draws, past_monday, "fr")
     # Every statistic above is calculated from this same bounded archive window.
     # Distinct URLs keep the article traceable to the official source documents.
     source_rows = draws[:6 if country == "in" else 10]

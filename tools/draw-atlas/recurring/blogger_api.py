@@ -26,6 +26,10 @@ class BloggerError(RuntimeError):
     """Safe to display in the workflow log."""
 
 
+class PublicationWindowClosed(BloggerError):
+    """A draw closed before its preview could be sent."""
+
+
 class BloggerRateLimitError(BloggerError):
     def __init__(self, message, retry_after=None):
         super().__init__(message)
@@ -102,7 +106,7 @@ class BloggerClient:
             credentials[field] = value
         return cls(credentials, paced_publishing=paced_publishing)
 
-    def _request(self, url, post=None):
+    def _request(self, url, post=None, *, before=None):
         if monotonic() >= self._expires:
             form = urlencode({**self._credentials, 'grant_type': 'refresh_token'}).encode()
             token = _json(Request(TOKEN, data=form), 'Blogger OAuth refresh')
@@ -116,6 +120,9 @@ class BloggerClient:
         if post is not None:
             headers['Content-Type'] = 'application/json; charset=UTF-8'
             data = json.dumps(post, ensure_ascii=False).encode('utf-8')
+        # A quota wait or OAuth refresh can cross the cutoff after rendering.
+        if before is not None and datetime.now(timezone.utc) >= before:
+            raise PublicationWindowClosed('The draw closed before publication')
         return _json(Request(url, headers=headers, data=data), 'Blogger posts API')
 
     def _entry(self, post):
@@ -178,10 +185,11 @@ class BloggerClient:
         self._posts = posts
         return dict(posts)
 
-    def _insert(self, payload):
+    def _insert(self, payload, before):
         url = POSTS + '?isDraft=false&fields=id'
+        options = {'before': before} if before is not None else {}
         if not self._paced_publishing:
-            return self._request(url, payload)
+            return self._request(url, payload, **options)
         if self._batch_attempts == PUBLISH_BATCH_SIZE:
             delay = self._next_batch_at - monotonic()
             if delay > 0:
@@ -190,7 +198,7 @@ class BloggerClient:
             self._batch_attempts = 0
             self._next_batch_at = 0
         try:
-            return self._request(url, payload)
+            return self._request(url, payload, **options)
         finally:
             # Count attempted writes too, since a failed response can follow a write.
             self._batch_attempts += 1
@@ -221,9 +229,9 @@ class BloggerClient:
                 self._defer_writes = True
             raise
 
-    def _insert_or_find(self, key, payload):
+    def _insert_or_find(self, key, payload, before):
         try:
-            return self._insert(payload), None
+            return self._insert(payload, before), None
         except BloggerRateLimitError as error:
             if not self._paced_publishing:
                 raise
@@ -231,12 +239,12 @@ class BloggerClient:
             if row is not None:
                 return None, row
             try:
-                return self._insert(payload), None
+                return self._insert(payload, before), None
             except BloggerRateLimitError:
                 self._defer_writes = True
                 raise
 
-    def publish_once(self, key, title, labels, html):
+    def publish_once(self, key, title, labels, html, *, before=None):
         """Verify the saved post and reconcile failures before any allowed retry."""
         if not isinstance(key, str) or not feed.DRAW_ID.fullmatch(key) or _markers(html) != {key}:
             raise BloggerError('Report body does not identify the expected draw')
@@ -255,7 +263,7 @@ class BloggerClient:
         self._uncertain.add(key)
         try:
             payload = {'kind': 'blogger#post', 'title': title, 'labels': labels, 'content': html}
-            created, row = self._insert_or_find(key, payload)
+            created, row = self._insert_or_find(key, payload, before)
             if row is None:
                 post_id = created.get('id')
                 if not isinstance(post_id, str) or not post_id.isascii() or not post_id.isdigit():
@@ -264,6 +272,9 @@ class BloggerClient:
                 saved_key, row = self._entry(self._request(f'{POSTS}/{post_id}?{params}'))
                 if saved_key != key or row['id'] != post_id or row['status'] != 'LIVE':
                     raise BloggerError('Could not verify the new live post')
+        except PublicationWindowClosed:
+            self._uncertain.discard(key)
+            raise
         except BloggerError as error:
             if self._defer_writes:
                 raise

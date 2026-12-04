@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 import discover_asia
-from blogger_api import BloggerClient, BloggerError
+from blogger_api import BloggerClient, BloggerError, PublicationWindowClosed
 
 
 KST = timezone(timedelta(hours=9))
@@ -236,7 +236,11 @@ def run(publish=False, output=None, clock=None, only_date=None):
         print("preview", key, post["title"])
         print("Latest confirmed draw:", post["latestConfirmedDraw"], "source:", post["historySource"])
         return "preview"
-    saved = client.publish_once(post["key"], post["title"], post["labels"], post["content"])
+    try:
+        saved = client.publish_once(post["key"], post["title"], post["labels"], post["content"], before=closes)
+    except PublicationWindowClosed:
+        print("Skipped: draw closed before the publication request")
+        return "skipped"
     print(saved["outcome"], key, saved["url"])
     return saved["outcome"]
 

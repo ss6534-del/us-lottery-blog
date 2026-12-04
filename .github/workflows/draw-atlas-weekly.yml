@@ -2,8 +2,8 @@ name: Draw Atlas weekly country briefings
 
 on:
   schedule:
-    # Every day at 12:37 UTC for retry. On each country's local Monday,
-    # the runner becomes eligible to post the completed Monday-to-Sunday week.
+    # Retry daily. Publish one preview per local Monday–Sunday week while its
+    # featured draw is open; Sunday may preview the following week.
     - cron: '37 12 * * *'
   workflow_dispatch:
     inputs:

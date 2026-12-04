@@ -1,6 +1,6 @@
 """Render a sourced weekly Draw Atlas brief for the existing Blogger theme."""
 
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 from urllib.parse import urlsplit
 
@@ -9,58 +9,58 @@ COUNTRIES = {"us", "ca", "uk", "au", "in", "kr", "jp"}
 WORDS = {
     "en": {
         "recent": "Recent draw results", "draw": "Draw", "main": "Main numbers",
-        "extra": "Bonus", "stats": "The week in numbers", "window": "Draws reviewed",
+        "extra": "Bonus", "stats": "Past draws in numbers", "window": "Draws reviewed",
         "odd_even": "Odd / even in the latest draw", "overlap": "Repeated from the previous draw",
         "sum": "Main-number sum range", "average": "Average", "frequent": "Most frequent main numbers",
         "examples": "Example combinations", "set": "Approach", "sources": "Sources",
-        "news": "Official lottery news",
+        "news": "Previously published official lottery news", "schedule": "Official draw schedule",
         "tickets": "Recent first-prize tickets", "series": "Series", "ticket": "Six-digit number",
         "suffixes": "Ticket endings (four / two digits)",
         "disclaimer": "These combinations are examples based on past results. Past results cannot predict the next draw.",
     },
     "fr": {
         "recent": "Résultats des tirages récents", "draw": "Tirage", "main": "Numéros principaux",
-        "extra": "Numéro complémentaire", "stats": "La semaine en chiffres",
+        "extra": "Numéro complémentaire", "stats": "Les tirages passés en chiffres",
         "window": "Tirages examinés", "odd_even": "Impairs / pairs au dernier tirage",
         "overlap": "Repris du tirage précédent", "sum": "Fourchette de la somme des numéros",
         "average": "Moyenne", "frequent": "Numéros principaux les plus fréquents",
         "examples": "Combinaisons à titre d’exemple", "set": "Méthode", "sources": "Sources",
-        "news": "Actualités officielles des loteries",
+        "news": "Actualités officielles des loteries déjà publiées", "schedule": "Calendrier officiel du tirage",
         "tickets": "Billets récents du premier prix", "series": "Série", "ticket": "Numéro à six chiffres",
         "suffixes": "Terminaisons (quatre / deux chiffres)",
         "disclaimer": "Ces combinaisons illustrent les résultats passés. Les tirages précédents ne permettent pas de prévoir le prochain.",
     },
     "ko": {
         "recent": "최근 추첨 결과", "draw": "회차", "main": "본번호", "extra": "보너스",
-        "stats": "이번 주 숫자 분석", "window": "분석한 회차", "odd_even": "최신 회차 홀수 / 짝수",
+        "stats": "이전 회차 통계", "window": "분석한 회차", "odd_even": "최신 회차 홀수 / 짝수",
         "overlap": "직전 회차와 겹친 본번호", "sum": "본번호 합계 범위", "average": "평균",
         "frequent": "가장 자주 나온 본번호", "examples": "참고용 번호 조합",
         "set": "조합 방식", "sources": "자료 출처", "tickets": "최근 1등 티켓",
-        "news": "복권 공식 소식",
+        "news": "앞서 발표된 복권 공식 소식", "schedule": "공식 추첨 일정",
         "series": "시리즈", "ticket": "6자리 번호",
         "suffixes": "티켓 끝자리 (4자리 / 2자리)",
         "disclaimer": "과거 결과를 바탕으로 만든 참고용 조합입니다. 이전 결과로 다음 추첨번호를 예측할 수는 없습니다.",
     },
     "ja": {
         "recent": "最近の抽せん結果", "draw": "抽せん回", "main": "本数字",
-        "extra": "ボーナス数字", "stats": "今週の数字分析", "window": "分析した回数",
+        "extra": "ボーナス数字", "stats": "過去の抽せん統計", "window": "分析した回数",
         "odd_even": "最新回の奇数 / 偶数", "overlap": "前回と共通する本数字",
         "sum": "本数字の合計の範囲", "average": "平均", "frequent": "出現回数が多い本数字",
         "examples": "参考用の数字の組み合わせ", "set": "組み合わせ方",
         "sources": "出典", "tickets": "最近の1等当せん券", "series": "シリーズ",
-        "news": "公式発表・お知らせ",
+        "news": "過去の公式発表・お知らせ", "schedule": "公式抽せん日程",
         "ticket": "6桁番号",
         "suffixes": "券番号の末尾（4桁 / 2桁）",
         "disclaimer": "過去の結果をもとにした参考用の組み合わせです。過去の結果から次回の抽せん数字を予測することはできません。",
     },
     "ml": {
         "recent": "സമീപകാല നറുക്കെടുപ്പ് ഫലങ്ങൾ", "draw": "നറുക്കെടുപ്പ്",
-        "main": "പ്രധാന നമ്പറുകൾ", "extra": "ബോണസ്", "stats": "ഈ ആഴ്ചയിലെ കണക്കുകൾ",
+        "main": "പ്രധാന നമ്പറുകൾ", "extra": "ബോണസ്", "stats": "മുൻ നറുക്കെടുപ്പുകളുടെ കണക്കുകൾ",
         "window": "പരിശോധിച്ച നറുക്കെടുപ്പുകൾ", "odd_even": "ഒറ്റ / ഇരട്ട",
         "overlap": "മുൻ നറുക്കെടുപ്പിലും വന്നത്", "sum": "നമ്പറുകളുടെ ആകെ പരിധി", "average": "ശരാശരി",
         "frequent": "ഏറ്റവും കൂടുതൽ വന്ന നമ്പറുകൾ", "examples": "ഉദാഹരണ നമ്പറുകൾ",
         "set": "രീതി", "sources": "ഉറവിടങ്ങൾ", "tickets": "സമീപകാല ഒന്നാം സമ്മാന ടിക്കറ്റുകൾ",
-        "news": "ഔദ്യോഗിക ലോട്ടറി വാർത്തകൾ",
+        "news": "നേരത്തെ പ്രസിദ്ധീകരിച്ച ഔദ്യോഗിക ലോട്ടറി വാർത്തകൾ", "schedule": "ഔദ്യോഗിക നറുക്കെടുപ്പ് സമയക്രമം",
         "series": "സീരീസ്", "ticket": "ആറക്ക നമ്പർ",
         "suffixes": "ടിക്കറ്റിന്റെ അവസാന അക്കങ്ങൾ (4 / 2)",
         "disclaimer": "ഇവ പഴയ ഫലങ്ങളെ അടിസ്ഥാനമാക്കിയുള്ള ഉദാഹരണങ്ങൾ മാത്രമാണ്. അടുത്ത നറുക്കെടുപ്പിന്റെ ഫലം പ്രവചിക്കാൻ കഴിയില്ല.",
@@ -198,11 +198,12 @@ def _statistics(stats, words, key):
             f'<tbody>{rows}</tbody></table>{frequent}</section>')
 
 
-def _examples(sets, words, disclaimer):
+def _examples(sets, words, disclaimer, chart):
     if not sets:
         return ""
     has_extra = any(item["extra"] for item in sets)
-    headers = (words["set"], words["main"]) + ((words["extra"],) if has_extra else ())
+    extra_label = chart.get("extraLabel", words["extra"])
+    headers = (words["set"], words["main"]) + ((extra_label,) if has_extra else ())
     head = "".join(f'<th scope="col">{_text(label)}</th>' for label in headers)
     rows = []
     for item in sets:
@@ -212,8 +213,8 @@ def _examples(sets, words, disclaimer):
                 f'<td class="atlas-main-cell" data-label="{_text(words["main"])}">'
                 f'{_balls(item["main"], words["main"], "main")}</td>')
         if has_extra:
-            line += (f'<td class="atlas-extra-cell" data-label="{_text(words["extra"])}">'
-                     f'{_balls(item["extra"], words["extra"], "extra")}</td>')
+            line += (f'<td class="atlas-extra-cell" data-label="{_text(extra_label)}">'
+                     f'{_balls(item["extra"], extra_label, "extra")}</td>')
         rows.append(line + "</tr>")
     css_class = "atlas-report-draws atlas-weekly-examples" + ("" if has_extra else " atlas-no-extra")
     return (f'<section class="atlas-report-section"><h2>{_text(words["examples"])}</h2>'
@@ -298,15 +299,21 @@ def _article(report, css_class):
     observation = report["stats"].get("lead")
     lead = (f'<blockquote class="atlas-weekly-observation">{_text(observation)}</blockquote>'
             if observation and observation not in report["intro"] else "")
+    schedule = _source_list([{"label": words["schedule"], "url": report["scheduleSource"]}])
+    news = _news(report.get("newsItems"), words, language)
+    if key == "kr" and report.get("unavailableNewsSource"):
+        link = _source_list([{"label": "동행복권 보도자료", "url": report["unavailableNewsSource"]}])
+        news = (f'<section class="atlas-report-section"><h2>{_text(words["news"])}</h2>'
+                f'<p>작성 시점에 동행복권 보도자료에 접속할 수 없어 소식은 싣지 못했습니다.</p>{link}</section>')
     return (f'<div class="atlas-report atlas-weekly atlas-edition-{_text(key)} '
             f'atlas-game-{_text(report["gameKey"])} {css_class}" lang="{_text(language)}" '
             f'data-country="{_text(key)}" data-game="{_text(report["gameKey"])}">'
-            f'{title}{_intro(report["intro"], observation)}{lead}'
-            f'{_week_story(report.get("weekStory"), words)}'
+            f'{title}{_intro(report["intro"], observation)}{schedule}'
+            f'{_week_story(report.get("weekStory"), words)}{lead}'
             f'{_draw_table(report["chart"], words)}'
             f'{_statistics(report["stats"], words, key)}'
-            f'{_news(report.get("newsItems"), words, language)}{sections}'
-            f'{_examples(report["exampleSets"], words, report.get("disclaimer") or words["disclaimer"])}'
+            f'{news}{sections}'
+            f'{_examples(report["exampleSets"], words, report.get("disclaimer") or words["disclaimer"], report["chart"])}'
             f'{_sources(report["sources"], words)}</div>')
 
 
@@ -316,7 +323,24 @@ def render_weekly(report):
     if key not in COUNTRIES:
         raise ValueError("Unknown Draw Atlas edition")
     week_start = _iso(report["weekStart"])
-    identity = f"atlas-{key}-weekly-{week_start}"
+    start = date.fromisoformat(week_start)
+    end = date.fromisoformat(_iso(report["weekEnd"]))
+    target = date.fromisoformat(_iso(report["date"]))
+    if start.weekday() != 0 or end != start + timedelta(days=6) or not start <= target <= end:
+        raise ValueError("Weekly preview must cover its target's Monday–Sunday week")
+    latest_day = _iso(report["stats"]["to"])
+    valid_slot_pair = (report["gameKey"] == "take-5" and report["latestSlot"] == "midday"
+                       and report["targetSlot"] == "evening")
+    if latest_day > report["date"] or latest_day == report["date"] and not valid_slot_pair:
+        raise ValueError("Weekly statistics must precede the previewed draw")
+    for item in report.get("newsItems") or []:
+        if not report["newsFrom"] <= _iso(item["date"]) <= report["newsThrough"]:
+            raise ValueError("Official news must already be published in the historical news window")
+        base_language = report["language"].split("-")[0]
+        allowed = {base_language, "fr"} if key == "ca" else {base_language}
+        if str(item.get("language", "")).split("-")[0] not in allowed:
+            raise ValueError("Official headline language differs from the country edition")
+    identity = f"atlas-{key}-weekly-preview-{week_start}"
     if report["weeklyId"] != identity or report["labels"][0] != key.upper():
         raise ValueError("Unexpected weekly identity or country label")
     if key == "in" and report["exampleSets"]:
