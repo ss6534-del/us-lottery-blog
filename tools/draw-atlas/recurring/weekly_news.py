@@ -6,12 +6,15 @@ weekly runner can retry instead of publishing a silently incomplete brief.
 """
 
 from datetime import date, datetime
+import gzip
 from html import unescape
 from html.parser import HTMLParser
+from io import BytesIO
 import json
 import re
 from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import Request, urlopen
+import zlib
 
 
 SOURCES = {
@@ -57,21 +60,42 @@ def _official_link(country, href):
     return url
 
 
-def _download(country):
-    url, host, _ = SOURCES[country]
-    request = Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; DrawAtlasNews/1.0)",
-        "Accept": "text/html,application/json;q=0.9",
-    })
+def _fetch_news(country, request):
     with urlopen(request, timeout=15) as response:
         target = urlsplit(response.geturl())
-        if (response.status != 200 or target.scheme != "https" or target.hostname != host
+        if (response.status != 200 or target.scheme != "https" or target.hostname != SOURCES[country][1]
                 or target.port is not None):
             raise ValueError(f"Unexpected {country} news response")
         body = response.read(MAX_RESPONSE + 1)
         if len(body) > MAX_RESPONSE:
             raise ValueError(f"{country} news response exceeded the size limit")
-        return body.decode("utf-8-sig")
+        return body, response.headers.get("Content-Encoding", "").strip().lower()
+
+
+def _download(country):
+    url = SOURCES[country][0]
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; DrawAtlasNews/1.0)",
+               "Accept": "text/html,application/json;q=0.9"}
+    if country == "us":
+        headers["Accept-Encoding"] = "gzip"
+    body, encoding = _fetch_news(country, Request(url, headers=headers))
+    if country == "us":
+        supported = ("", "identity", "gzip", "x-gzip")
+        if encoding not in supported:
+            # A cached Powerball response can be Brotli even when we request gzip.
+            retry = Request(url + "?drawatlas_encoding=gzip", headers={**headers, "Cache-Control": "no-cache"})
+            body, encoding = _fetch_news(country, retry)
+            if encoding not in supported:
+                raise ValueError(f"Unsupported Powerball news Content-Encoding: {encoding}")
+        if encoding in ("gzip", "x-gzip"):
+            try:
+                with gzip.GzipFile(fileobj=BytesIO(body)) as stream:
+                    body = stream.read(MAX_RESPONSE + 1)
+            except (OSError, EOFError, zlib.error) as error:
+                raise ValueError("Invalid gzip response from Powerball news") from error
+            if len(body) > MAX_RESPONSE:
+                raise ValueError("us news response exceeded the size limit after gzip decompression")
+    return body.decode("utf-8-sig")
 
 
 def _item(country, title, href, published):

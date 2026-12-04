@@ -1,12 +1,72 @@
 """Official news collection keeps only verifiable, dated publisher links."""
 
 from datetime import date
+from email.message import Message
+import gzip
 from html import escape
+from io import BytesIO
 import json
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.parse import urlsplit
+from urllib.response import addinfourl
 
 import weekly_news as news
+
+
+class PowerballTransportTests(TestCase):
+    document = ('<a href="/official-story" class="card"><div class="card-title">'
+                'November 25, 2026</div><div class="card-text">'
+                'Powerball winner in San José</div></a>').encode("utf-8")
+
+    def responses(self, *variants):
+        replies = iter(variants)
+
+        def open_request(request, timeout):
+            encoding, body = next(replies)
+            headers = Message()
+            if encoding:
+                headers["Content-Encoding"] = encoding
+            return addinfourl(BytesIO(body), headers, request.full_url, 200)
+
+        return patch.object(news, "urlopen", side_effect=open_request)
+
+    def test_identity_and_gzip_return_same_official_utf8_news(self):
+        expected = [{"title": "Powerball winner in San José", "date": "2026-11-25",
+                     "url": "https://www.powerball.com/official-story", "language": "en"}]
+        for encoding, body in ((None, self.document), ("identity", self.document),
+                               ("gzip", gzip.compress(self.document))):
+            with self.subTest(encoding=encoding), self.responses((encoding, body)) as opened:
+                rows = news.collect_news("us", date(2026, 11, 23), date(2026, 11, 29))
+                self.assertEqual(rows, expected)
+                opened.assert_called_once()
+                self.assertEqual(opened.call_args.args[0].get_header("Accept-encoding"), "gzip")
+
+    def test_brotli_retries_same_official_path_with_new_query(self):
+        with self.responses(("br", b""), ("gzip", gzip.compress(self.document))) as opened:
+            self.assertEqual(news._download("us"), self.document.decode("utf-8"))
+        first, retry = [call.args[0] for call in opened.call_args_list]
+        source = urlsplit(news.SOURCES["us"][0])
+        for request in (first, retry):
+            target = urlsplit(request.full_url)
+            self.assertEqual((target.scheme, target.netloc, target.path),
+                             (source.scheme, source.netloc, source.path))
+            self.assertEqual(request.get_header("Accept-encoding"), "gzip")
+        self.assertNotEqual(urlsplit(first.full_url).query, urlsplit(retry.full_url).query)
+
+    def test_repeated_brotli_fails_after_one_retry(self):
+        with self.responses(("br", b""), ("br", b"")) as opened:
+            with self.assertRaises(ValueError):
+                news._download("us")
+        self.assertEqual(opened.call_count, 2)
+
+    def test_oversized_decoded_or_invalid_gzip_fails(self):
+        for body in (gzip.compress(b"x" * 257), b"invalid gzip data"):
+            with self.subTest(body=body), patch.object(news, "MAX_RESPONSE", 256):
+                with self.responses(("gzip", body)) as opened:
+                    with self.assertRaises(ValueError):
+                        news._download("us")
+                opened.assert_called_once()
 
 
 class NewsParsingTests(TestCase):
