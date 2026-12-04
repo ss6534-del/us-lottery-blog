@@ -14,10 +14,6 @@ on:
         description: 'Optional Canadian report IDs, comma-separated. Leave blank for the regular daily run.'
         type: string
         required: false
-      korea_preview_only:
-        description: 'Run only the upcoming Korean Lotto 6/45 draw preview'
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths:
@@ -69,20 +65,20 @@ jobs:
             echo 'Blogger OAuth setup required: BLOGGER_CLIENT_ID, BLOGGER_CLIENT_SECRET, BLOGGER_REFRESH_TOKEN.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Preview reports using public sources
-        if: ${{ !inputs.korea_preview_only && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish) || steps.config.outputs.ready != 'true') }}
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish) || steps.config.outputs.ready != 'true' }}
         run: python recurring/daily.py --only-reports "$ONLY_REPORTS"
       - name: Preview Korea's upcoming draw
         if: ${{ !cancelled() && steps.config.outcome == 'success' && env.ONLY_REPORTS == '' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish)) }}
         run: python recurring/korea_preview.py
       - name: Publish Korea's upcoming draw preview
-        if: ${{ !cancelled() && env.ONLY_REPORTS == '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
+        if: ${{ !cancelled() && github.event_name == 'schedule' && steps.config.outputs.ready == 'true' }}
         env:
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: python recurring/korea_preview.py --publish
       - name: Publish verified new reports
-        if: ${{ !cancelled() && !inputs.korea_preview_only && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && steps.config.outputs.ready == 'true' }}
         env:
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
