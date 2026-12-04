@@ -1,0 +1,141 @@
+{
+  "kind": "news",
+  "newsType": "long-absence",
+  "gameId": "millionaire",
+  "gameSlug": "millionaire-for-life",
+  "gameName": "Millionaire for Life",
+  "date": "2026-12-03",
+  "resultDate": "2026-12-03",
+  "targetDate": "2026-12-04",
+  "publishedDate": "2026-12-03",
+  "drawTimeEt": "11:15 PM ET",
+  "title": "Millionaire for Life Number Watch — Number 4 Has Gone Quiet for 50+ Draws",
+  "headline": "Number 4 Has Gone Quiet for 50+ Draws",
+  "facts": {
+    "num": 4,
+    "gap": 50,
+    "gapText": "50+",
+    "capped": true,
+    "record": 37,
+    "numbers": [
+      4
+    ],
+    "topic": "long-absence:millionaire:4"
+  },
+  "prose": {
+    "intro": "The Millionaire for Life board has a new record holder for silence. Number 4 has gone 50+ straight drawings without an appearance.",
+    "fact": "The previous record in this window was a 37-draw absence. Number 4 is at 50+ and still counting.",
+    "context": "Standard caveat — every draw is random and independent. Records like this one describe where the data has been, never where it is going. Treat it as a curiosity, not a signal.",
+    "outro": "The regular draw-by-draw analysis continues as always. Want the charts and fresh sets on your phone the moment results drop? The free AI Lottery Hub app runs the same engine for every New York game."
+  },
+  "latest": {
+    "date": "2026-12-03",
+    "white": [
+      6,
+      11,
+      20,
+      21,
+      28
+    ],
+    "special": 5
+  },
+  "sumSeries": [
+    119,
+    95,
+    120,
+    133,
+    176,
+    112,
+    77,
+    99,
+    147,
+    75,
+    166,
+    212,
+    164,
+    149,
+    155,
+    118,
+    171,
+    148,
+    146,
+    86
+  ],
+  "newsStats": {
+    "window": 50,
+    "hot": [
+      {
+        "num": 15,
+        "count": 9
+      },
+      {
+        "num": 37,
+        "count": 9
+      },
+      {
+        "num": 11,
+        "count": 8
+      },
+      {
+        "num": 28,
+        "count": 8
+      },
+      {
+        "num": 6,
+        "count": 7
+      },
+      {
+        "num": 10,
+        "count": 7
+      },
+      {
+        "num": 27,
+        "count": 7
+      }
+    ],
+    "overdue": [
+      {
+        "num": 4,
+        "gap": 50
+      },
+      {
+        "num": 49,
+        "gap": 50
+      },
+      {
+        "num": 25,
+        "gap": 34
+      },
+      {
+        "num": 58,
+        "gap": 33
+      },
+      {
+        "num": 36,
+        "gap": 30
+      },
+      {
+        "num": 45,
+        "gap": 30
+      },
+      {
+        "num": 3,
+        "gap": 24
+      }
+    ],
+    "sum": {
+      "avg": 145,
+      "min": 75,
+      "max": 219,
+      "p25": 119,
+      "p75": 171
+    },
+    "consecutivePct": 30,
+    "repeatPct": 33,
+    "oddSplit": {
+      "best": 3,
+      "pct": 30,
+      "avgOdd": 2.5
+    }
+  }
+}
