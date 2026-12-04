@@ -1,12 +1,14 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from importlib import import_module
+from io import BytesIO
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import json
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from korea_preview import KST, official_window, prepare, publication_window, run
+from korea_preview import CACHE_COLLECTION, CACHE_QUERY, CACHE_URL, KST, cached_history, load_history, official_window, prepare, publication_window, run
 import daily
 
 
@@ -25,6 +27,67 @@ def history():
 
 
 class KoreaPreviewTests(unittest.TestCase):
+    def cache_docs(self):
+        def field(n):
+            return {'integerValue': str(n)}
+        docs = []
+        for r in reversed(history()):
+            balls = r['rounds'][0]
+            docs.append({'name': f"{CACHE_COLLECTION}/{r['drawNo']}", 'fields': {
+                'round': field(r['drawNo']), 'drawDate': {'stringValue': r['date']},
+                'numbers': {'arrayValue': {'values': [field(n) for n in balls['main']]}},
+                'bonus': field(balls['extra'][0])}})
+        return docs
+
+    def cache_response(self, docs):
+        response = BytesIO(json.dumps({'documents': docs}).encode())
+        response.geturl = lambda: CACHE_URL + '?' + CACHE_QUERY
+        return response
+
+    def test_fallback_for_transient_failure_labels_actual_source(self):
+        error503 = HTTPError('https://example.org', 503, 'unavailable', None, None)
+        for problem in [TimeoutError(), error503]:
+            with (patch('korea_preview.discover_asia.history', side_effect=problem),
+                  patch('korea_preview.urlopen', return_value=self.cache_response(self.cache_docs()))):
+                rows, source = load_history(TARGET)
+                post = prepare(rows, TARGET, source)
+                self.assertEqual((source, post['targetDraw']), ('lottogold_cache', 1253))
+                self.assertIn('한국 앱에 보관된 회차별 기록', post['content'])
+                self.assertNotIn('동행복권에서 확인한', post['content'])
+                self.assertIn('1252회 추첨 결과와 회차별 이력', post['content'])
+                self.assertIn('19번, 이번 주에도', post['title'])
+
+    def test_never_fallback_for_invalid_official_data_or_not_found(self):
+        for err in [ValueError('corrupt JSON'), HTTPError('https://example.org',404,'not found',None,None)]:
+            with (patch('korea_preview.discover_asia.history', side_effect=err),
+                  patch('korea_preview.cached_history') as cache,
+                  self.assertRaises(type(err))):
+                try:
+                    load_history(TARGET)
+                finally:
+                    cache.assert_not_called()
+        with (patch('korea_preview.discover_asia.history', return_value=history()[:-1]),
+              patch('korea_preview.cached_history') as cache, self.assertRaises(ValueError)):
+            try:
+                run(clock=lambda: NOW)
+            finally:
+                cache.assert_not_called()
+
+    def test_cache_rejects_path_round_date_wrong_count_and_duplicate_bonus(self):
+        mutations = [lambda d: d.pop(),
+                     lambda d: d[0].update(name='projects/other/databases/lotto/documents/lotto_history/1252'),
+                     lambda d: d[0]['fields'].update(round={'integerValue':'1'}),
+                     lambda d: d[0]['fields'].update(drawDate={'stringValue':'2026-11-27'}),
+                     lambda d: d[0]['fields'].update(bonus={'integerValue':'9'}),
+                     lambda d: d[0]['fields'].update(bonus={'integerValue':'46'}),
+                     lambda d: d[0]['fields']['numbers']['arrayValue']['values'].pop()]
+        for bad in mutations:
+            docs = self.cache_docs()
+            bad(docs)
+            with (patch('korea_preview.urlopen', return_value=self.cache_response(docs)),
+                  self.assertRaises(ValueError)):
+                prepare(cached_history(TARGET), TARGET, 'lottogold_cache')
+
     def test_target_future_draw_and_separate_marker(self):
         post = prepare(history(), TARGET)
         self.assertEqual((post['targetDraw'], post['latestConfirmedDraw']), (1253, 1252))
