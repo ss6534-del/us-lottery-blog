@@ -1,3 +1,4 @@
+from datetime import date
 import unittest
 from unittest.mock import call, patch
 from urllib.error import URLError
@@ -56,6 +57,33 @@ class KeralaPdfLocationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.lookup()
                 self.assertEqual(self.get.call_args_list[-1], call(MIRROR))
+
+
+class JapanPublishedPrizeTests(unittest.TestCase):
+    def test_results_table_keeps_only_published_amounts_and_counts(self):
+        rows = [
+            ('回号', '第0702回'), ('抽せん日', '2026/11/06'),
+            ('本数字', '1', '5', '11', '14', '16', '30', '36'),
+            ('ボーナス数字', '(10)', '(28)'),
+            ('1等', '該当なし', '該当なし'), ('2等', '7口', '7,649,700円'),
+            ('3等', '86口', '未確定'), ('4等', '未確定', '7,800円'),
+            ('キャリーオーバー', '684,155,655円'),
+        ]
+        raw = '<table class="tblNumberGuid">' + ''.join(
+            '<tr>' + ''.join('<td>' + value + '</td>' for value in row) + '</tr>' for row in rows) + '</table>'
+        with patch.object(discover_asia, '_get', return_value=raw):
+            [event] = discover_asia._japan_month('loto7', date(2026, 11, 1), date(2026, 11, 10))
+        self.assertEqual(event['rounds'][0]['extra'], [10, 28])
+        self.assertEqual(event['prizeTiers'], [
+            {'tier': 1, 'winners': 0, 'currency': 'JPY'},
+            {'tier': 2, 'winners': 7, 'prizePerWinner': '7649700', 'currency': 'JPY'},
+            {'tier': 3, 'winners': 86, 'currency': 'JPY'}])
+        self.assertEqual(event['carryoverYen'], 684155655)
+
+    def test_changed_or_empty_optional_fields_do_not_block_a_draw(self):
+        self.assertEqual(discover_asia._jp_prizes({'1等': ['?'], '2等': ['2,40口', '2000円'],
+                                                 'キャリーオーバー': ['---']}), {})
+        self.assertEqual(discover_asia._jp_prizes({'キャリーオーバー': ['0円']}), {'carryoverYen': 0})
 
 
 if __name__ == '__main__':

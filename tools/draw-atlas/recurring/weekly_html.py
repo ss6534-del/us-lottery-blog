@@ -192,8 +192,9 @@ def _statistics(stats, words, key):
         hits = " ".join(f'{_balls([hit["number"]], words["main"], "frequency")} '
                         f'<span>{_text(hit["count"])} / {count}</span>' for hit in hot)
         frequent = f'<p><strong>{_text(words["frequent"])}</strong> · {hits}</p>'
+    scope = _paragraphs(stats['roundNote']) if stats.get('roundNote') else ''
     return (f'<section class="atlas-report-section atlas-weekly-stats">'
-            f'<h2>{_text(words["stats"])}</h2><table class="atlas-report-frequency">'
+            f'<h2>{_text(words["stats"])}</h2>{scope}<table class="atlas-report-frequency">'
             f'<tbody>{rows}</tbody></table>{frequent}</section>')
 
 
@@ -258,7 +259,7 @@ def _news(items, words, article_language):
             f'<h2>{_text(words["news"])}</h2><ul>{"".join(stories)}</ul></section>')
 
 
-def _sources(items, words):
+def _source_list(items):
     if not items:
         raise ValueError("Weekly article needs at least one source")
     links = []
@@ -267,8 +268,21 @@ def _sources(items, words):
         if url.scheme != "https" or not url.hostname or url.username or url.password:
             raise ValueError("Expected an HTTPS source link")
         links.append(f'<li><a href="{_text(item["url"])}">{_text(item["label"])}</a></li>')
+    return f'<ul>{"".join(links)}</ul>'
+
+
+def _sources(items, words):
     return (f'<section class="atlas-report-sources"><h2>{_text(words["sources"])}</h2>'
-            f'<ul>{"".join(links)}</ul></section>')
+            f'{_source_list(items)}</section>')
+
+
+def _week_story(story, words):
+    if not story:
+        return ""
+    paragraphs = "".join(_paragraphs(line) for line in story["paragraphs"])
+    return (f'<section class="atlas-report-section atlas-week-story" data-atlas-editorial="v1"><h2>{_text(story["heading"])}</h2>'
+            f'{paragraphs}<details><summary>{_text(words["sources"])}</summary>'
+            f'{_source_list(story["sources"])}</details></section>')
 
 
 def _article(report, css_class):
@@ -288,6 +302,7 @@ def _article(report, css_class):
             f'atlas-game-{_text(report["gameKey"])} {css_class}" lang="{_text(language)}" '
             f'data-country="{_text(key)}" data-game="{_text(report["gameKey"])}">'
             f'{title}{_intro(report["intro"], observation)}{lead}'
+            f'{_week_story(report.get("weekStory"), words)}'
             f'{_draw_table(report["chart"], words)}'
             f'{_statistics(report["stats"], words, key)}'
             f'{_news(report.get("newsItems"), words, language)}{sections}'

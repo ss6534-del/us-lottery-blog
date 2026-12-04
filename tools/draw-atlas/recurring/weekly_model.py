@@ -208,6 +208,9 @@ def _ball_report(game, draws, week_start, language):
         "overlap": {"count": len(repeated), "numbers": repeated},
         "sum": {"min": min(sums), "max": max(sums), "average": round(sum(sums) / len(sums), 1)},
     }
+    if game['country'] == 'uk' and any(len(row['rounds']) > 1 for row in window):
+        stats['roundNote'] = ('The rolling statistics and example combinations below use Round 1 '
+                              'from each draw date. The calendar-week comparison above includes both rounds when published.')
     stats["lead"] = _lead(lang, repeated, consecutive, hot, len(window))
     game_name = name_for(game, lang)
     week = week_start.isoformat()
@@ -263,6 +266,127 @@ def _ticket_report(game, draws, week_start):
     return base
 
 
+def _game_week_note(game, current, previous, language):
+    key = game['gameKey']
+    if key in ('powerball', 'lotto-649') and game['country'] in ('us', 'ca'):
+        dated = []
+        for row in reversed(current):
+            extras = row['rounds'][0]['extra']
+            if len(extras) != 1:
+                return ''
+            dated.append(f"{row['date']} ({extras[0]})")
+        sequence = ', '.join(dated)
+        if game['country'] == 'us':
+            return f'The red Powerball came from a separate pool. Its draw dates and values were {sequence}.'
+        if language == 'fr':
+            return f'Pour le tirage classique du Lotto 6/49, on lit le numéro complémentaire après chaque date. Cette semaine, les résultats étaient {sequence}.'
+        return f'For the Lotto 6/49 Classic Draw, each date is followed by its bonus number. This week’s results were {sequence}.'
+    if game['country'] == 'uk' and key == 'lotto':
+        pairs = [row for row in reversed(current) if len(row['rounds']) == 2]
+        findings = []
+        for row in pairs:
+            shared = set(row['rounds'][0]['main']) & set(row['rounds'][1]['main'])
+            result = ', '.join(map(str, sorted(shared))) or 'none'
+            findings.append(f"{row['date']} ({result})")
+        if findings:
+            return 'Comparing Round 1 with Round 2 on the same date, these numbers appeared in both sets. ' + ' · '.join(findings) + '.'
+    if game['country'] == 'kr' and key == 'lotto-645' and previous:
+        bonus = current[0]['rounds'][0]['extra'][0]
+        prior = previous[0]
+        appeared = '나왔습니다' if bonus in prior['rounds'][0]['main'] else '나오지 않았습니다'
+        return f"{current[0]['date']} 보너스 번호 {bonus}번은 직전 주 추첨({prior['date']})에서 본번호로 {appeared}."
+    tiers = [next((t for t in row.get('prizeTiers', []) if t['tier'] == 1), {}) for row in current]
+    if not all('winners' in tier for tier in tiers):
+        return ''
+    total = sum(tier['winners'] for tier in tiers)
+    if game['country'] == 'jp':
+        return f'この週に公表された1等の当せん口数は、{len(current)}回分の合計で{total:,}口でした。'
+    if game['country'] == 'au':
+        entries = 'entry' if total == 1 else 'entries'
+        text = f'Across this week’s published results, Lotterywest recorded {total:,} Division 1 winning {entries} nationally.'
+        if total and all('waWinners' in tier for tier in tiers):
+            wa_total = sum(t["waWinners"] for t in tiers)
+            text += (f' Western Australia accounted for {wa_total:,}.' if wa_total else
+                     ' No Division 1 winning entries were recorded in Western Australia.')
+        return text
+    return ''
+
+
+def _week_story(game, draws, monday, language):
+    """Compare the issue's calendar week with the preceding week, using every round."""
+    start, end = monday.isoformat(), (monday + timedelta(days=6)).isoformat()
+    previous_start = (monday - timedelta(days=7)).isoformat()
+    current = [r for r in draws if start <= r['date'] <= end]
+    previous = [r for r in draws if previous_start <= r['date'] < start]
+    period = f'{start} – {end}'
+    name = name_for(game, language)
+    headings = {'en': f'{name} across the week', 'fr': f'La semaine du {name}',
+                'ko': f'한 주 동안의 {name}', 'ja': f'{name}の1週間',
+                'ml': f'{name} ഈ ആഴ്ച'}
+    paragraphs = []
+    if not current:
+        empty = {
+            'en': f'The archive used for this issue contains no completed {name} draw dated {period}. The latest result available here is dated {draws[0]["date"]}.',
+            'fr': f'Les archives consultées ne contiennent aucun tirage de {name} pour la période {period}. Le dernier résultat disponible date du {draws[0]["date"]}.',
+            'ko': f'{period} 기간의 {name} 결과는 확인한 자료에 없습니다. 아래 통계에서 가장 최근 추첨일은 {draws[0]["date"]}입니다.',
+            'ja': f'{period}の{name}の抽せん結果は、参照した資料には掲載されていません。下の集計で最も新しい抽せん日は{draws[0]["date"]}です。',
+            'ml': f'{period} കാലയളവിലെ {name} ഫലം പരിശോധിച്ച രേഖകളിൽ ഇല്ല. ലഭ്യമായ ഏറ്റവും പുതിയ ഫലം {draws[0]["date"]} തീയതിയിലേതാണ്.',
+        }
+        paragraphs.append(empty[language])
+    elif game['country'] == 'in':
+        latest = current[0]
+        ticket = latest['ticket']
+        paragraphs.append(f"{period} കാലയളവിൽ {name} ഒന്നാം സമ്മാനത്തിന്റെ ഏറ്റവും പുതിയ ഔദ്യോഗിക രേഖ "
+                          f"{latest['drawNo']} ({latest['date']}) ആണ്. ടിക്കറ്റ് {ticket['series']} {ticket['number']}.")
+        if previous:
+            prior = previous[0]
+            old = prior['ticket']
+            paragraphs.append(f"മുൻ ആഴ്ചയിലെ {prior['drawNo']} ({prior['date']}) ഫലപത്രത്തിൽ "
+                              f"{old['series']} {old['number']} ആണ് ഒന്നാം സമ്മാന ടിക്കറ്റ്. "
+                              "ഓരോ ടിക്കറ്റും അതത് നറുക്കെടുപ്പിന്റെ ഫലപത്രവുമായി ഒത്തുനോക്കണം.")
+    else:
+        rounds = [part['main'] for row in current for part in row['rounds']]
+        seen = {n for part in rounds for n in part}
+        sets = 'one completed set' if len(rounds) == 1 else f'all {len(rounds)} completed sets'
+        lines = {
+            'en': f'From {start} through {end}, {len(seen)} different main numbers appeared in the published {name} results. This counts {sets}, with bonus numbers excluded.',
+            'fr': f'Du {start} au {end}, {len(seen)} numéros principaux différents figurent dans les résultats du {name}. Le calcul inclut toutes les combinaisons publiées ({len(rounds)}), hors numéros complémentaires.',
+            'ko': f'{period}에 발표된 {name} 본번호는 중복을 빼면 {len(seen)}개입니다. 이 기간 추첨된 {len(rounds)}개 조합의 본번호만 셌습니다.',
+            'ja': f'{period}の{name}では、重複を除くと{len(seen)}種類の本数字が出ました。対象は公表された{len(rounds)}組の本数字です。',
+        }
+        paragraphs.append(lines[language])
+        if previous:
+            previous_numbers = {n for row in previous for part in row['rounds'] for n in part['main']}
+            shared = sorted(seen & previous_numbers)
+            examples = ', '.join(map(str, shared[:5]))
+            if len(shared) > 5:
+                examples += ', …'
+            detail = f' ({examples})' if examples else ''
+            counts = {
+                'en': f'Of those {len(seen)} numbers, {len(shared)} also appeared in the preceding week’s published sets{detail}.',
+                'fr': f'Parmi ces {len(seen)} numéros, {len(shared)} figuraient aussi dans les tirages publiés la semaine précédente{detail}.',
+                'ko': f'이 중 직전 주에도 나온 번호는 {len(shared)}개{detail}입니다.',
+                'ja': f'このうち、前の週の抽せんにも出た本数字は{len(shared)}種類{detail}でした。',
+            } if shared else {
+                'en': 'None of those main numbers appeared in the preceding week’s published sets.',
+                'fr': 'Aucun de ces numéros principaux ne figurait dans les tirages publiés la semaine précédente.',
+                'ko': '이 기간 본번호 중 직전 주 본번호와 겹치는 숫자는 없었습니다.',
+                'ja': '前の週の抽せんと共通する本数字はありませんでした。',
+            }
+            paragraphs.append(counts[language])
+        observation = _game_week_note(game, current, previous, language)
+        if observation:
+            paragraphs.append(observation)
+    evidence_rows = [*current, *previous] if current else draws[:1]
+    seen_urls = set()
+    sources = []
+    for row in evidence_rows:
+        if row['sourceUrl'] not in seen_urls:
+            sources.append({'label': name + ' · ' + row['date'], 'url': row['sourceUrl']})
+            seen_urls.add(row['sourceUrl'])
+    return {'heading': headings[language], 'paragraphs': paragraphs, 'sources': sources}
+
+
 def make_weekly_report(game, edition, draws, week_start):
     """Return a weekly brief for one country's selected game.
 
@@ -273,12 +397,14 @@ def make_weekly_report(game, edition, draws, week_start):
     country = game["country"]
     report = (_ticket_report(game, draws, week_start) if country == "in" else
               _ball_report(game, draws, week_start, edition["language"]))
+    report['weekStory'] = _week_story(game, draws, week_start, edition['language'].split('-')[0])
     report.update(key=country, gameKey=game["gameKey"], date=draws[0]["date"],
                   weekStart=week_start.isoformat(),
                   weeklyId=f"atlas-{country}-weekly-{week_start.isoformat()}",
                   labels=[country.upper(), WEEKLY_LABELS[edition["language"].split("-")[0]]])
     if edition.get("also"):
         report["fr"] = _ball_report(game, draws, week_start, edition["also"])
+        report["fr"]["weekStory"] = _week_story(game, draws, week_start, 'fr')
     # Every statistic above is calculated from this same bounded archive window.
     # Distinct URLs keep the article traceable to the official source documents.
     source_rows = draws[:6 if country == "in" else 10]

@@ -50,6 +50,34 @@ def _event(day, draw, source):
     return {'date': day.isoformat(), 'drawNo': str(draw), 'sourceUrl': source}
 
 
+def _jp_quantity(text, unit):
+    value = re.fullmatch(r'([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)' + unit, text)
+    return int(value[1].replace(',', '')) if value else None
+
+
+def _jp_prizes(fields):
+    prizes = []
+    for label, cells in fields.items():
+        rank = re.fullmatch(r'([1-6])等', label)
+        if not rank or len(cells) != 2:
+            continue
+        winners = 0 if cells[0] == '該当なし' else _jp_quantity(cells[0], '口')
+        if winners is None:
+            continue
+        tier = {'tier': int(rank[1]), 'winners': winners, 'currency': 'JPY'}
+        amount = _jp_quantity(cells[1], '円')
+        if winners and amount:
+            tier['prizePerWinner'] = str(amount)
+        prizes.append(tier)
+    data = {'prizeTiers': sorted(prizes, key=lambda x: x['tier'])} if prizes else {}
+    cells = fields.get('キャリーオーバー', [])
+    if len(cells) == 1:
+        yen = _jp_quantity(cells[0], '円')
+        if yen is not None:
+            data['carryoverYen'] = yen
+    return data
+
+
 def _japan_month(archive, month, today):
     url = f'{JAPAN}{archive}/{month:%Y%m}/'
     try:
@@ -85,7 +113,7 @@ def _japan_month(archive, month, today):
         _balls(ordinary + bonus, main_count + bonus_count, maximum)
         verified_dates.append(day)
         if day.replace(day=1) == month:
-            result.append({**_event(day, int(draw[1]), url),
+            result.append({**_event(day, int(draw[1]), url), **_jp_prizes(fields),
                            'rounds': [{'main': ordinary, 'extra': bonus}]})
         elif url.endswith(f'/{month:%Y%m}/'):
             raise ValueError('Unexpected draw month: ' + url)

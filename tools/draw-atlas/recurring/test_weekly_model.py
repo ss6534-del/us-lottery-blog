@@ -90,6 +90,36 @@ class WeeklyModelTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_weekly_report(game, CONFIG["editions"]["kr"], rows, WEEK)
 
+    def test_issue_week_includes_all_uk_rounds_and_only_its_calendar_dates(self):
+        game = selected('uk')
+        rows = archive(game)
+        rows[0]['rounds'].append({'main': [1, 9, 10, 11, 12, 13], 'extra': [55]})
+        story = make_weekly_report(game, CONFIG['editions']['uk'], rows, WEEK)['weekStory']
+        text = ' '.join(story['paragraphs'])
+        self.assertIn('11 different main numbers', text)
+        self.assertIn('all 2 completed sets', text)
+        self.assertIn('2026-11-27 (1)', text)
+        self.assertEqual({r['url'] for r in story['sources']},
+                         {r['sourceUrl'] for r in rows[:2]})
+        prior_only = make_weekly_report(game, CONFIG['editions']['uk'], rows[1:], WEEK)['weekStory']
+        self.assertIn('no completed', prior_only['paragraphs'][0])
+        self.assertEqual(len(prior_only['sources']), 1)
+
+    def test_prize_claims_need_complete_counts_for_issue_week(self):
+        game = selected('au')
+        rows = archive(game)
+        rows[1]['date'] = '2026-11-23'
+        tier = {'tier': 1, 'winners': 3, 'waWinners': 1, 'currency':'AUD'}
+        rows[0]['prizeTiers'] = [tier]
+        def paragraphs():
+            return ' '.join(make_weekly_report(game, CONFIG['editions']['au'], rows, WEEK)['weekStory']['paragraphs'])
+        self.assertNotIn('winning entries nationally', paragraphs())
+        rows[1]['prizeTiers'] = [{'tier':1,'winners':0,'currency':'AUD'}]
+        self.assertIn('3 Division 1 winning entries nationally', paragraphs())
+        self.assertNotIn('Western Australia accounted', paragraphs())
+        rows[1]['prizeTiers'][0]['waWinners'] = 0
+        self.assertIn('Western Australia accounted for 1', paragraphs())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,27 @@ NOV_28 = {'drawNbr': 4472, 'drawDate': 'Nov 28, 2026',
           'extraNbrs': [1, 2, 3, 4], 'gpNumbers': ['unrelated side draw']}
 
 
+class AustralianDivisionTests(unittest.TestCase):
+    def test_published_national_and_regional_counts_are_not_added(self):
+        body = ('Draw number,Draw date,Winning Number 1,Winning Number 2,Winning Number 3,'
+                'Winning Number 4,Winning Number 5,Winning Number 6,Supplementary Number 1,'
+                'Supplementary Number 2,Division 1 winners,Division 1 winners in WA,'
+                'Division 1 amount,Division 1 prize pool\n'
+                '4733,28/11/2026,42,14,24,28,33,8,39,7,3,0,1967052.15,5901156.45\n')
+        with patch.object(west, '_get', return_value=body):
+            [event] = west._au({'archive':'5127'}, date(2026,11,28))
+        self.assertEqual(event['prizeTiers'], [{'tier':1, 'winners':3, 'waWinners':0,
+                                                'prizePerWinner':'1967052.15','currency':'AUD'}])
+
+    def test_unknown_prizes_are_not_zeros_and_national_count_caps_wa(self):
+        self.assertEqual(west._au_prizes({'Division 1 winners in WA': '3'}), {})
+        row = {'Division 1 winners':'0', 'Division 1 winners in WA':'0', 'Division 1 amount':'0.00',
+               'Division 2 winners':'5', 'Division 2 winners in WA':'8', 'Division 2 amount':'pending'}
+        self.assertEqual(west._au_prizes(row)['prizeTiers'],
+                         [{'tier':1,'winners':0,'waWinners':0,'currency':'AUD'},
+                          {'tier':2,'winners':5,'currency':'AUD'}])
+
+
 class CanadianArchiveTests(unittest.TestCase):
     def test_game_specific_result_and_published_link(self):
         cases = [

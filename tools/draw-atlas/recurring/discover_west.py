@@ -207,6 +207,25 @@ def _uk(game, since):
     return result
 
 
+def _au_prizes(row):
+    tiers = []
+    for division in range(1, 10):
+        prefix = f'Division {division} '
+        winners = (row.get(prefix + 'winners') or '').strip()
+        if not re.fullmatch(r'[0-9]+', winners):
+            continue
+        total = int(winners)
+        tier = {'tier': division, 'winners': total, 'currency': 'AUD'}
+        wa = (row.get(prefix + 'winners in WA') or '').strip()
+        if re.fullmatch(r'[0-9]+', wa) and int(wa) <= total:
+            tier['waWinners'] = int(wa)
+        amount = (row.get(prefix + 'amount') or '').strip()
+        if total and re.fullmatch(r'[0-9]+(?:\.[0-9]{1,2})?', amount) and any(c in '123456789' for c in amount):
+            tier['prizePerWinner'] = amount
+        tiers.append(tier)
+    return {'prizeTiers': tiers} if tiers else {}
+
+
 def _au(game, since):
     archive = game['archive']
     rules = AU_RULES[archive]
@@ -223,7 +242,8 @@ def _au(game, since):
         extra = ([row['Powerball Number']] if archive == '5132' else
                  [row[f'Supplementary Number {i+1}'] for i in range(rules[2])])
         balls = _round(main, extra, rules, same_pool=archive != '5132')
-        result.append(_record(day.isoformat(), [balls], url, row['Draw number']))
+        entry = _record(day.isoformat(), [balls], url, row['Draw number'])
+        result.append({**entry, **_au_prizes(row)})
     return result
 
 

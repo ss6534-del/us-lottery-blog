@@ -154,6 +154,39 @@ function prose(value, language, options) {
   }).join('\n');
 }
 
+function editorialDetail(report) {
+  const sections = report.editorialSections || [];
+  const sketch = report.chart.editorial;
+  if (!sections.length && !sketch) return '';
+  requireValue(Array.isArray(sections) && sections.every(s => s && isText(s.heading) && isText(s.text)), 'Invalid editorial sections');
+  let graphics = '';
+  if (sketch && report.key === 'kr' && report.gameKey === 'lotto-645') {
+    const {mainMax, current, timeline, pair} = sketch;
+    const numbers = values => Array.isArray(values) && values.every(n => Number.isInteger(n) && n >= 1 && n <= 45) && new Set(values).size === values.length;
+    requireValue(mainMax === 45 && numbers(current) && current.length === 6 && numbers(pair) && [0, 2].includes(pair.length), 'Invalid 6/45 editorial numbers');
+    requireValue(Array.isArray(timeline) && timeline.length >= 1 && timeline.length <= 10 && timeline.every((row, i) => row && /^\d+$/.test(row.drawNo) && validDate(row.date) && numbers(row.numbers) && row.numbers.length === 6 && (i === 0 || Number(row.drawNo) > Number(timeline[i-1].drawNo) && row.date > timeline[i-1].date)), 'Invalid 6/45 editorial history');
+    requireValue(current.every(n => timeline.at(-1).numbers.includes(n) && report.chart.rows[0].main.includes(n)), 'Editorial chart must match the reported draw');
+    const hits = Array(46).fill(0);
+    for (const row of timeline) for (const n of row.numbers) hits[n]++;
+    const cells = hits.slice(1).map((hits, index) => {
+      const n = index + 1, drawn = current.includes(n);
+      const label = `${n}번, ${hits}회${drawn ? ', 이번 회차 본번호' : ''}`;
+      return `<li data-level="${Math.min(4, hits)}"${drawn ? ' data-current="true"' : ''} aria-label="${label}"><b>${n}</b> <small>${hits}회</small></li>`;
+    }).join('');
+    graphics = `<figure><figcaption>최근 확인한 ${timeline.length}회 번호 분포 <small>${timeline[0].drawNo}~${timeline.at(-1).drawNo}회 사이의 본번호를 집계했습니다. 각 칸은 번호와 출현 횟수이며, 굵은 테두리는 이번 회차 본번호입니다.</small></figcaption><ol class="atlas-number-map">${cells}</ol></figure>`;
+    if (pair.length === 2) {
+      requireValue(pair.every(n => current.includes(n)), 'The editorial pair must occur in the reported draw');
+      const rows = timeline.map(row => {
+        const both = pair.every(n => row.numbers.includes(n));
+        return `<li${both ? ' data-together="true"' : ''}><small>${row.drawNo}회</small> <span>${both ? '동반' : '–'}</span></li>`;
+      }).join('');
+      graphics += `<figure><figcaption>${pair[0]}번과 ${pair[1]}번이 함께 나온 회차 <small>두 번호가 모두 본번호로 나오면 ‘동반’, 그렇지 않으면 ‘–’로 표시했습니다.</small></figcaption><ol class="atlas-pair-history">${rows}</ol></figure>`;
+    }
+  }
+  const body = sections.map(s => `<section class="atlas-editorial-insight"><h2>${escapeXml(s.heading)}</h2>\n${prose(s.text, report.language, {emphasis:s.emphasis})}</section>`).join('\n');
+  return `<section class="atlas-editorial-detail" data-atlas-editorial="v1">${body}${graphics}</section>`;
+}
+
 function article(report, languages = '') {
   const gameKey = report.gameKey ?? seedGameKeys[report.key];
   requireValue(keys.includes(report.key) && typeof gameKey === 'string' && gameSlug.test(gameKey), 'Unexpected country or game');
@@ -173,6 +206,7 @@ ${prose(s.text, report.language, {emphasis:s.emphasis})}</section>`).join('\n');
   const classes = ['atlas-report', 'atlas-edition-' + report.key, 'atlas-game-' + gameKey, languages].filter(Boolean).join(' ');
   return `<div class="${classes}" lang="${escapeXml(report.language)}" data-country="${report.key}" data-game="${gameKey}">${title}${lead}
 ${drawChart(report, text)}
+${editorialDetail(report)}
 ${renderAnalysis(report)}
 ${sections}
 ${frequencyChart(report.chart.history, text, report.language)}
@@ -276,7 +310,7 @@ function validateBatchReport(report) {
 
 function renderReportBody(report, identity) {
   const body = report.fr ? article({...report, language:'en-CA'}, 'atlas-lang-en') + '\n' +
-    article({...report, ...report.fr, introEmphasis:report.fr.introEmphasis, key:report.key, language:'fr-CA'}, 'atlas-lang-fr') : article(report);
+    article({...report, ...report.fr, editorialSections:report.fr.editorialSections, introEmphasis:report.fr.introEmphasis, key:report.key, language:'fr-CA'}, 'atlas-lang-fr') : article(report);
   if (!identity) return body;
   requireValue(identity === reportIdentity(report), 'Body identity differs from report');
   return `<div class="atlas-draw ${identity}" data-draw-atlas-id="${identity}">${body}</div>`;

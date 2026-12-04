@@ -38,6 +38,16 @@ class WeeklyHtmlTests(TestCase):
         self.assertEqual(html.count('class="atlas-report-title"'), 1)
         self.assertIn("Bilan de la semaine", html)
 
+    def test_calendar_story_is_visible_before_charts_and_has_its_own_citations(self):
+        report = brief('ca')
+        page = render_weekly(report)
+        self.assertLess(page.index('atlas-week-story'), page.index('atlas-report-draws'))
+        self.assertEqual(page.count('atlas-week-story'), 2)
+        self.assertIn('numéros principaux différents', page)
+        self.assertIn('<details><summary>Sources</summary>', page)
+        self.assertIn(report['weekStory']['sources'][0]['url'], page)
+        self.assertNotIn('bonus number', render_weekly(brief('in')))
+
     def test_india_displays_verified_tickets_without_example_purchases(self):
         article = brief("in")
         html = render_weekly(article)

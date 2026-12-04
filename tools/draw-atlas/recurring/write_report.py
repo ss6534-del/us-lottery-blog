@@ -5,6 +5,8 @@ from datetime import date
 from pathlib import Path
 import json
 
+from daily_editorial import enrich_daily
+
 
 ML_GAMES = {
     "bhagyathara": "ഭാഗ്യതാര", "sthree-sakthi": "സ്ത്രീശക്തി", "dhanalekshmi": "ധനലക്ഷ്മി",
@@ -142,13 +144,13 @@ def add_us_picks(report, game):
 
 
 def make_report(game, edition, draws):
-    report = localized(game, edition["language"], draws)
+    report = enrich_daily(localized(game, edition["language"], draws), game, draws)
     report.update(key=game["country"], gameKey=game["gameKey"], date=draws[0]["date"],
                   labels=[game["country"].upper(), name_for(game, edition["language"].split("-")[0])])
     if draws[0].get("drawSlot"):
         report["drawSlot"] = draws[0]["drawSlot"]
     if edition.get("also"):
-        report["fr"] = localized(game, edition["also"], draws)
+        report["fr"] = enrich_daily(localized(game, edition["also"], draws), game, draws)
     if game["country"] == "us":
         add_us_picks(report, game["gameKey"])
     return report
